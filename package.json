@@ -1,0 +1,45 @@
+{
+  "name": "commons-mini-dao",
+  "version": "1.0.0",
+  "private": true,
+  "description": "COMMONS — an open-source, local-first mini DAO governance platform.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zann06/commons-mini-dao.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zann06/commons-mini-dao/issues"
+  },
+  "homepage": "https://github.com/zann06/commons-mini-dao#readme",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "chain": "node scripts/anvil.mjs --chain-id 31337 --host 127.0.0.1 --port 8545 --block-time 1",
+    "contracts:build": "node scripts/forge.mjs build --root packages/contracts",
+    "contracts:test": "node scripts/forge.mjs test --root packages/contracts -vvv",
+    "contracts:fmt": "node scripts/forge.mjs fmt --root packages/contracts",
+    "deploy:local": "npm run contracts:build && node scripts/deploy-local.mjs",
+    "demo": "concurrently -k -n chain,app -c magenta,cyan \"npm:chain\" \"wait-on tcp:127.0.0.1:8545 && npm run deploy:local && npm run dev\"",
+    "dev": "npm run dev --workspace @commons/web",
+    "build": "npm run build --workspace @commons/web",
+    "lint": "npm run lint --workspace @commons/web",
+    "typecheck": "npm run typecheck --workspace @commons/web",
+    "test": "npm run contracts:test && npm run test:web",
+    "test:web": "npm run test --workspace @commons/web",
+    "test:e2e": "node scripts/e2e.mjs",
+    "demo:verify": "node scripts/verify-demo.mjs",
+    "demo:advance": "node scripts/advance-time.mjs",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css}\" --ignore-path .gitignore && npm run contracts:fmt"
+  },
+  "devDependencies": {
+    "concurrently": "10.0.7",
+    "prettier": "3.10.1",
+    "wait-on": "9.5.1"
+  }
+}
