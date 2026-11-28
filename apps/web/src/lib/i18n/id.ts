@@ -1238,4 +1238,31 @@ export const id: Record<TranslationKey, string> = {
   "error.userRejected": "Transaksi ditolak di wallet Anda.",
   "error.reverted": "Transaksi di-revert oleh kontrak.",
   "error.unknown": "Ada yang salah. Periksa Anvil lalu coba lagi.",
+
+  // ── Route errors and loading ─────────────────────────────────────────────
+  "errorPage.hand": "ada yang rusak",
+  "errorPage.title": "Halaman ini kena error",
+  "errorPage.body":
+    "Pembacaan kontrak atau render gagal. Tidak ada yang dikirim ke chain, jadi saldo dan suara tidak berubah. Coba lagi halaman ini, atau kembali ke dashboard.",
+  "errorPage.detailLabel": "Detail error",
+  "errorPage.digestLabel": "Digest",
+  "errorPage.retry": "Coba lagi",
+  "errorPage.dashboard": "Kembali ke dashboard",
+  "errorPage.home": "Kembali ke halaman utama",
+  "errorPage.fatalHand": "fatal",
+  "errorPage.fatalTitle": "COMMONS gagal dimuat",
+  "errorPage.fatalBody":
+    "Kerangka aplikasi gagal dimuat, jadi navigasi tidak tersedia. Muat ulang halaman. Kalau terus terjadi, pastikan chain Anvil lokal berjalan lalu deploy ulang.",
+  "loading.page": "Memuat halaman",
+
+  // ── Screen-reader announcements ──────────────────────────────────────────
+  "election.liveAnnounce":
+    "Pembaruan langsung: {voters} suara masuk, {weight} CMNS tercatat. {status}.",
+  "election.receiptAnnounce": "Suara tercatat di block {block}.",
+  "election.resultsAnnounceWinner": "Voting ditutup. Pemenang resmi: {name}.",
+  "election.resultsAnnounceTie":
+    "Voting ditutup. Hasilnya seri, jadi tidak ada pemenang yang disertifikasi.",
+  "election.resultsAnnounceNoQuorum":
+    "Voting ditutup. Kuorum tidak tercapai, jadi tidak ada pemenang yang disertifikasi.",
+  "election.resultsAnnouncePending": "Voting ditutup. Hasil sudah terbuka dan menunggu finalisasi.",
 };

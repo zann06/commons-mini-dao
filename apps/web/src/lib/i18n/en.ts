@@ -1222,6 +1222,33 @@ export const en = {
   "error.userRejected": "Transaction rejected in your wallet.",
   "error.reverted": "Transaction reverted by the contract.",
   "error.unknown": "Something went wrong. Check Anvil and try again.",
+
+  // ── Route errors and loading ─────────────────────────────────────────────
+  "errorPage.hand": "something snapped",
+  "errorPage.title": "This page hit an error",
+  "errorPage.body":
+    "A contract read or a render failed. Nothing was sent to the chain, so no balance and no vote changed. Retry this page, or step back to the dashboard.",
+  "errorPage.detailLabel": "Error detail",
+  "errorPage.digestLabel": "Digest",
+  "errorPage.retry": "Try again",
+  "errorPage.dashboard": "Back to dashboard",
+  "errorPage.home": "Back to the landing page",
+  "errorPage.fatalHand": "fatal",
+  "errorPage.fatalTitle": "COMMONS could not start",
+  "errorPage.fatalBody":
+    "The application shell failed to load, so navigation is unavailable. Reload the page. If it keeps happening, check that the local Anvil chain is running and deploy again.",
+  "loading.page": "Loading the page",
+
+  // ── Screen-reader announcements ──────────────────────────────────────────
+  "election.liveAnnounce": "Live update: {voters} ballots cast, {weight} CMNS recorded. {status}.",
+  "election.receiptAnnounce": "Ballot recorded in block {block}.",
+  "election.resultsAnnounceWinner": "Voting has closed. Certified winner: {name}.",
+  "election.resultsAnnounceTie":
+    "Voting has closed. The result is a tie, so no winner is certified.",
+  "election.resultsAnnounceNoQuorum":
+    "Voting has closed. Quorum was not reached, so no winner is certified.",
+  "election.resultsAnnouncePending":
+    "Voting has closed. Results are revealed and waiting to be finalized.",
 } as const;
 
 export type TranslationKey = keyof typeof en;
