@@ -1,0 +1,42 @@
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.28"
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+evm_version = "cancun"
+allow_paths = ["../../node_modules/@openzeppelin/contracts"]
+remappings = [
+  "@openzeppelin/contracts/=../../node_modules/@openzeppelin/contracts/",
+]
+fs_permissions = [
+  { access = "read-write", path = "./deployments" },
+]
+
+[fmt]
+line_length = 100
+tab_width = 4
+bracket_spacing = true
+int_types = "long"
+quote_style = "double"
+
+[lint]
+# Foundry 1.10's new solar linter reports false positives for indirect base
+# constructors used by OpenZeppelin (EIP712) and for override lists that the
+# Solidity compiler accepts. Compilation and tests are authoritative here.
+#
+# Note: this key does not silence the linter on the `forge test` path. With
+# Foundry 1.10.1, `forge test` still prints
+#   error: expected base class or modifier, found abstract contract
+#   ╭▸ src/CommonsToken.sol:21:9
+# to stderr on every run. It is stderr noise, not a build or test failure:
+# the exit code is 0 and all 62 tests pass (`forge test --json-file out.json`
+# reports status=Success for every case). Do not "fix" CommonsToken.sol for it —
+# the file compiles and runs correctly under solc 0.8.28.
+lint_on_build = false
+
+[fuzz]
+runs = 256
