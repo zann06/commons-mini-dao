@@ -61,7 +61,8 @@ const config: Config = {
         lift: "6px 6px 0 0 rgba(38,38,34,0.14)",
       },
       backgroundImage: {
-        hatch: "repeating-linear-gradient(-45deg, rgba(38,38,34,0.34) 0 1.2px, transparent 1.2px 6px)",
+        hatch:
+          "repeating-linear-gradient(-45deg, rgba(38,38,34,0.34) 0 1.2px, transparent 1.2px 6px)",
         "hatch-soft":
           "repeating-linear-gradient(-45deg, rgba(38,38,34,0.18) 0 1.2px, transparent 1.2px 7px)",
         grid: "linear-gradient(rgba(24,92,61,0.075) 1px, transparent 1px), linear-gradient(90deg, rgba(24,92,61,0.075) 1px, transparent 1px)",
