@@ -1,0 +1,493 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-space-grotesk: "Space Grotesk Variable";
+  --font-inter: "Inter Variable";
+  --font-jetbrains-mono: "JetBrains Mono Variable";
+  --font-caveat: "Caveat Variable";
+
+  /* Raw palette, mirrored from tailwind.config.ts for use inside SVG/CSS values. */
+  --paper: #f4f1e9;
+  --sheet: #fbfaf6;
+  --graphite: #262622;
+  --text: #3a3934;
+  --muted: #6c6a61;
+  --green: #185c3d;
+  --hatch: rgba(38, 38, 34, 0.34);
+  --hatch-strong: rgba(38, 38, 34, 0.5);
+  --grid: rgba(24, 92, 61, 0.075);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Hand-drawn rules: two overlapping strokes so the line looks pencilled. */
+  --rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 10' preserveAspectRatio='none'%3E%3Cpath d='M1 5.3C120 4.5 260 6 400 5.1s300-.9 420 .3 260 .5 378-.5' fill='none' stroke='%23262622' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M40 5.9C210 5.2 430 6.3 650 5.6s380-.5 510-1' fill='none' stroke='%23262622' stroke-width='.7' stroke-opacity='.45' stroke-linecap='round'/%3E%3C/svg%3E");
+  --rule-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 10' preserveAspectRatio='none'%3E%3Cpath d='M1 5.6C140 4.8 300 6.1 460 5.2s320-.7 440 .2 220 .4 298-.4' fill='none' stroke='%23262622' stroke-opacity='.42' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Paper grain: a turbulence texture tinted warm so it never reads as grey noise. */
+    background-color: var(--paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .14 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  body {
+    @apply bg-transparent text-text-primary antialiased;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-ink;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: rgba(24, 92, 61, 0.18);
+    color: var(--graphite);
+  }
+
+  /* Dashed focus ring, matching the reference's hand-drawn interaction language. */
+  :focus-visible {
+    outline: 2px dashed var(--green);
+    outline-offset: 4px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--paper);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #cdc7b6;
+    border: 3px solid var(--paper);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b3ac99;
+  }
+}
+
+@layer components {
+  /*
+   * Pencil-ruled card.
+   *
+   * `::before` is the sheet itself with a wobbled border; `::after` is the
+   * diagonal hatch block offset behind it. Both are filtered with the SVG
+   * "pencil" filter declared in layout.tsx, which displaces the edges so no
+   * two cards share an identical outline.
+   */
+  .panel {
+    position: relative;
+    isolation: isolate;
+    @apply rounded bg-surface;
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1.5px solid var(--graphite);
+    border-radius: 3px 7px 4px 8px / 7px 4px 8px 3px;
+    background: var(--sheet);
+    filter: url(#pencil-long);
+  }
+
+  .panel::after {
+    content: "";
+    position: absolute;
+    inset: 7px -7px -7px 7px;
+    z-index: -2;
+    background: repeating-linear-gradient(-45deg, var(--hatch) 0 1.2px, transparent 1.2px 6px);
+    filter: url(#pencil);
+    opacity: 0;
+    transition:
+      opacity 260ms var(--ease-out),
+      transform 260ms var(--ease-out);
+  }
+
+  .panel-interactive {
+    @apply transition-[transform] duration-300;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .panel-interactive:hover {
+      transform: translate(-2px, -2px);
+    }
+
+    .panel-interactive:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* A flat sheet with no hatch shadow — used for dense, stacked content. */
+  .sheet {
+    position: relative;
+    @apply rounded bg-surface;
+    border: 1.5px solid var(--graphite);
+    filter: url(#pencil-long);
+  }
+
+  /*
+   * Buttons.
+   *
+   * Same construction as `.panel`: a wobbled outline behind the label and a
+   * hatch block that fades in on hover. Primary is a solid graphite slab, which
+   * is the only high-contrast element on the page.
+   */
+  .btn-print {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    color: var(--graphite);
+    font-weight: 600;
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .btn-print::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1.5px solid var(--graphite);
+    border-radius: 4px 9px 5px 10px / 9px 5px 10px 4px;
+    background: var(--sheet);
+    filter: url(#pencil);
+  }
+
+  .btn-print::after {
+    content: "";
+    position: absolute;
+    inset: 4px -5px -5px 4px;
+    z-index: -2;
+    background: repeating-linear-gradient(-45deg, var(--hatch) 0 1.2px, transparent 1.2px 5px);
+    filter: url(#pencil);
+    opacity: 0;
+    transition: opacity 160ms var(--ease-out);
+  }
+
+  .btn-print:hover:not(:disabled)::after,
+  .btn-print:focus-visible::after {
+    opacity: 1;
+  }
+
+  .btn-print:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+  }
+
+  .btn-print:active:not(:disabled) {
+    transform: translate(1px, 1px);
+  }
+
+  .btn-print:active:not(:disabled)::after {
+    opacity: 0;
+  }
+
+  .btn-print-primary {
+    color: var(--sheet);
+  }
+
+  .btn-print-primary::before {
+    background: var(--graphite);
+    filter: url(#rough);
+  }
+
+  .btn-print-danger {
+    color: #a33b32;
+  }
+
+  .btn-print-danger::before {
+    border-color: #a33b32;
+    background: #fbf6f4;
+  }
+
+  /* Ghost: no chrome at all until hover, then a dashed underline. */
+  .btn-print-ghost::before,
+  .btn-print-ghost::after {
+    display: none;
+  }
+
+  .btn-print-ghost {
+    color: var(--muted);
+  }
+
+  .btn-print-ghost:hover:not(:disabled) {
+    color: var(--graphite);
+    text-decoration: underline dashed var(--green) 1.5px;
+    text-underline-offset: 5px;
+  }
+
+  /* Chip / badge: pill with a wobbled currentColor outline. */
+  .badge-print {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .badge-print::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1.3px solid currentColor;
+    border-radius: 999px;
+    opacity: 0.75;
+    filter: url(#pencil);
+  }
+
+  /* Hand-drawn horizontal rule. Apply to an empty div or a <hr>. */
+  .rule {
+    height: 10px;
+    background: var(--rule) center / 100% 100% no-repeat;
+    border: 0;
+  }
+
+  .rule-soft {
+    height: 10px;
+    background: var(--rule-soft) center / 100% 100% no-repeat;
+    border: 0;
+  }
+
+  /* Handwritten annotation text. */
+  .hand {
+    font-family: var(--font-caveat), "Segoe Print", "Bradley Hand", cursive;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  /* Section eyebrow: a short pencil stroke then a handwritten label. */
+  .section-label {
+    @apply inline-flex items-center gap-2.5 text-primary;
+    font-family: var(--font-caveat), "Segoe Print", "Bradley Hand", cursive;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .section-label::before {
+    content: "";
+    width: 24px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+    transform: rotate(-6deg);
+  }
+
+  .mono {
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-variant-ligatures: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Hatched text extrusion used behind display headlines. */
+  .h1-depth {
+    color: transparent;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--hatch-strong) 0 1.3px,
+      transparent 1.3px 4.5px
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Scribbled underline for a highlighted word. */
+  .scribble {
+    position: relative;
+    display: inline-block;
+  }
+
+  .scribble svg {
+    position: absolute;
+    left: -2%;
+    bottom: -0.14em;
+    width: 104%;
+    height: 0.3em;
+    overflow: visible;
+  }
+
+  .scribble path {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    vector-effect: non-scaling-stroke;
+    animation: draw-in 900ms 350ms cubic-bezier(0.55, 0.1, 0.3, 1) both;
+  }
+
+  .scribble path + path {
+    stroke-width: 2.2;
+    opacity: 0.7;
+    animation-delay: 750ms;
+  }
+
+  @keyframes draw-in {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  /* Technical grid backdrop for hero/section blocks. */
+  .grid-backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 25%, transparent 78%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 60%, #000 25%, transparent 78%);
+    pointer-events: none;
+  }
+
+  /* Slow ambient drift for the hero orb's outer rings. */
+  @keyframes orb-drift {
+    0%,
+    100% {
+      transform: rotate(0deg) scale(1);
+    }
+    50% {
+      transform: rotate(180deg) scale(1.02);
+    }
+  }
+
+  .orb-drift {
+    animation: orb-drift 46s linear infinite;
+  }
+
+  .orb-drift-slow {
+    animation: orb-drift 74s linear infinite reverse;
+  }
+
+  /* A soft pulsing halo behind the 3D scene. */
+  @keyframes halo-pulse {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.6;
+      transform: scale(1.04);
+    }
+  }
+
+  .halo-pulse {
+    animation: halo-pulse 7.5s ease-in-out infinite;
+  }
+
+  /* Sweeping highlight used on live/active indicators. */
+  @keyframes sheen {
+    0% {
+      transform: translateX(-120%);
+    }
+    100% {
+      transform: translateX(220%);
+    }
+  }
+
+  .sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgba(24, 92, 61, 0.18) 50%,
+      transparent 80%
+    );
+    animation: sheen 3.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .hairline {
+    background: linear-gradient(90deg, transparent, #cfc9b8 20%, #cfc9b8 80%, transparent);
+    height: 1px;
+  }
+
+  .grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+    border-radius: inherit;
+  }
+
+  /*
+   * 2D fallback for the hero orb, drawn to match the graphite wireframe used in
+   * the WebGL scene: concentric dashed rings and a hatched core.
+   */
+  .orb-fallback {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(24, 92, 61, 0.1), transparent 62%),
+      repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 7px);
+    border: 1.5px solid var(--graphite);
+    border-radius: 50%;
+    box-shadow: 8px 8px 0 0 rgba(38, 38, 34, 0.08);
+  }
+
+  .orb-grid {
+    background-image:
+      radial-gradient(rgba(38, 38, 34, 0.45) 0.7px, transparent 0.7px),
+      radial-gradient(rgba(24, 92, 61, 0.35) 0.7px, transparent 0.7px);
+    background-size:
+      14px 14px,
+      22px 22px;
+    background-position:
+      0 0,
+      7px 7px;
+    mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 72%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .scribble path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

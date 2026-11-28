@@ -1,0 +1,61 @@
+{
+  "configured": true,
+  "network": "anvil",
+  "chainId": 31337,
+  "chainName": "Anvil Local",
+  "rpcUrl": "http://127.0.0.1:8545",
+  "deployedAt": "2026-11-28T15:09:47.950Z",
+  "deploymentBlock": 14,
+  "contracts": {
+    "token": "0x700b6a60ce7eaaea56f065753d8dcb9653dbad35",
+    "governor": "0xa15bb66138824a1c7167f5e85b957d04dd34e468",
+    "treasury": "0x07E06C8Fab4A6bF1E242F3d786bc5B19785Bb921",
+    "election": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+  },
+  "deploymentTransactions": {
+    "token": "0xeb5416ce6a7bad803a5b476ee29338148444f2aa60b58bb1b4dab144e70f0322",
+    "governor": "0x216b6d1efdf15a11646ef18f088e3d51be309f8ad2c12eddfca8045ddb6596a1",
+    "election": "0xb3843035db7950448aa15781ee6f6a4437f7265bd1f9e6041031435d409e0ee5"
+  },
+  "governance": {
+    "quorumBps": 5000,
+    "approvalThresholdBps": 5000,
+    "executionDelaySeconds": 60,
+    "minVotingDurationSeconds": 60,
+    "maxVotingDurationSeconds": 2592000
+  },
+  "demoAccounts": [
+    {
+      "key": "alice",
+      "label": "Alice",
+      "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "seededTokens": "100"
+    },
+    {
+      "key": "bob",
+      "label": "Bob",
+      "address": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "seededTokens": "60"
+    },
+    {
+      "key": "charlie",
+      "label": "Charlie",
+      "address": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "seededTokens": "40"
+    },
+    {
+      "key": "dave",
+      "label": "Dave",
+      "address": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "seededTokens": "0"
+    }
+  ],
+  "seed": {
+    "alice": "100",
+    "bob": "60",
+    "charlie": "40",
+    "totalSupply": "200",
+    "treasuryEth": "10"
+  },
+  "notes": "Local Anvil deployment with public test keys and test ETH. Not audited. Do not use with real assets."
+}
