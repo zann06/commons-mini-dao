@@ -82,11 +82,16 @@ async function main() {
   }
 
   console.log(`Starting Anvil: ${anvilBin}`);
-  anvil = spawn(
-    anvilBin,
-    ["--chain-id", "31337", "--host", "127.0.0.1", "--port", String(PORT), "--block-time", "1"],
-    { stdio: ["ignore", "pipe", "pipe"] },
-  );
+  // Auto-mining, not `--block-time 1`.
+  //
+  // The suite advances the chain clock explicitly with `evm_increaseTime` plus
+  // `evm_mine`, so an interval miner is not needed. On GitHub's runners the interval
+  // miner was observed to stop producing blocks mid-deploy: transactions were accepted
+  // but never confirmed, which failed the seed step before Playwright even started.
+  // Mining on demand removes that timer from the path.
+  anvil = spawn(anvilBin, ["--chain-id", "31337", "--host", "127.0.0.1", "--port", String(PORT)], {
+    stdio: ["ignore", "pipe", "pipe"],
+  });
   anvil.stdout.on("data", (chunk) => {
     anvilLogs += chunk.toString();
   });

@@ -30,7 +30,14 @@ const chain = defineChain({
   testnet: true,
 });
 
-const publicClient = createPublicClient({ chain, transport: http(RPC_URL) });
+/**
+ * Anvil is local, but a shared CI runner can still be slow to answer while the chain is
+ * cold. viem's default is a 10s request timeout; these give a stalled runner room to
+ * recover without changing how a revert or a bad nonce is reported.
+ */
+const rpcOptions = { timeout: 30_000, retryCount: 5, retryDelay: 500 };
+
+const publicClient = createPublicClient({ chain, transport: http(RPC_URL, rpcOptions) });
 
 function readArtifact(fileName, contractName) {
   const path = artifactPath(fileName, contractName);
@@ -117,7 +124,7 @@ async function main() {
   const deployerWallet = createWalletClient({
     account: deployer,
     chain,
-    transport: http(RPC_URL),
+    transport: http(RPC_URL, rpcOptions),
   });
 
   const tokenArtifact = readArtifact("CommonsToken", "CommonsToken");
@@ -172,7 +179,7 @@ async function main() {
     const wallet = createWalletClient({
       account: privateKeyToAccount(member.privateKey),
       chain,
-      transport: http(RPC_URL),
+      transport: http(RPC_URL, rpcOptions),
     });
     await send(`Delegate ${member.label} -> ${member.label}`, wallet, {
       address: tokenDeployment.address,
@@ -200,7 +207,7 @@ async function main() {
     createWalletClient({
       account: privateKeyToAccount(ANVIL_ACCOUNTS.alice.privateKey),
       chain,
-      transport: http(RPC_URL),
+      transport: http(RPC_URL, rpcOptions),
     }),
     electionArtifact.abi,
     electionArtifact.bytecode,
