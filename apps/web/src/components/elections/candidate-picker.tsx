@@ -183,6 +183,7 @@ export function CandidatePicker({
                     className="mt-3 w-full"
                     disabled={blocked}
                     onClick={() => onChoose({ kind: "candidate", index: candidate.index })}
+                    aria-pressed={isSelected}
                     data-testid={`select-candidate-${candidate.index}`}
                   >
                     {isSelected ? (

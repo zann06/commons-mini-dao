@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Reveal } from "@/components/ui/reveal";
+import { LiveRegion } from "@/components/ui/live-region";
 import { WalletButton } from "@/components/wallet/wallet-button";
 import { EligibilityCard } from "@/components/elections/eligibility-card";
 import { ElectionOverview } from "@/components/elections/election-overview";
@@ -94,6 +95,43 @@ export function ElectionsView() {
     };
   }, [address, election, participation]);
 
+  /**
+   * One polite announcement region for the whole page.
+   *
+   * Priority order is deliberate: the certified result once voting closes, then the
+   * connected voter's own receipt, then live participation. A single region means a
+   * screen reader hears one sentence per meaningful change instead of two competing
+   * ones, and the countdown — which ticks every second — is never announced at all.
+   */
+  const announcement = useMemo(() => {
+    const tally = election?.tally;
+    if (!votingOpen && tally) {
+      if (!tally.finalized) return t("election.resultsAnnouncePending");
+      if (!tally.quorumReached) return t("election.resultsAnnounceNoQuorum");
+      if (tally.tie) return t("election.resultsAnnounceTie");
+      const winner = election?.candidates[tally.winnerIndex];
+      return winner
+        ? t("election.resultsAnnounceWinner", { name: winner.name })
+        : t("election.resultsAnnouncePending");
+    }
+
+    if (evidence) {
+      return t("election.receiptAnnounce", { block: evidence.blockNumber.toString() });
+    }
+
+    if (votingOpen && participation && election) {
+      const quorumReached =
+        election.quorumRequired > 0n && participation.weight >= election.quorumRequired;
+      return t("election.liveAnnounce", {
+        voters: participation.voters,
+        weight: formatToken(participation.weight, 18, 2, intlLocale),
+        status: quorumReached ? t("election.liveQuorumReached") : t("election.liveQuorumPending"),
+      });
+    }
+
+    return "";
+  }, [votingOpen, election, evidence, participation, t, intlLocale]);
+
   if (!isElectionConfigured) {
     return (
       <div className="space-y-7">
@@ -120,6 +158,8 @@ export function ElectionsView() {
         title={t("election.title")}
         description={t("election.description")}
       />
+
+      <LiveRegion testId="election-announcement">{announcement}</LiveRegion>
 
       <Reveal delay={0} offset={12}>
         <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">

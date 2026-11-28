@@ -96,6 +96,15 @@ test.describe("COMMONS token-weighted election", () => {
     await expect(page.getByTestId("live-weight")).toHaveText("200 CMNS");
     await expect(page.getByTestId("live-turnout")).toHaveText("100.0%");
 
+    // The same numbers are mirrored into one polite screen-reader region, so a
+    // non-visual visitor hears the change. It is announced as the connected voter's own
+    // receipt, which is the highest-priority live message while voting is open.
+    const announcement = page.getByTestId("election-announcement");
+    await expect(announcement).toHaveAttribute("role", "status");
+    await expect(announcement).toHaveAttribute("aria-live", "polite");
+    await expect(announcement).toHaveAttribute("aria-atomic", "true");
+    await expect(announcement).toContainText("Ballot recorded in block");
+
     // Still sealed — nothing has been revealed by any of the three ballots.
     await expect(page.getByTestId("candidate-votes-1")).toHaveText("0");
 
@@ -125,6 +134,11 @@ test.describe("COMMONS token-weighted election", () => {
     await expect(page.getByTestId("candidate-votes-2")).toHaveText("60");
     await expect(page.getByTestId("candidate-votes-0")).toHaveText("0");
     await expect(page.getByTestId("certified-winner")).toHaveText("Bob Ramirez");
+
+    // The announcement region follows the state machine to the certified result.
+    await expect(page.getByTestId("election-announcement")).toContainText(
+      "Certified winner: Bob Ramirez",
+    );
 
     // The election is finalized on-chain and cannot be finalized twice.
     await expect(page.getByText("Certified", { exact: true }).first()).toBeVisible();
