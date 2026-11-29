@@ -12,7 +12,7 @@ import {
 import { useAccount, useConnect, useDisconnect, useSwitchChain, useWalletClient } from "wagmi";
 import { createWalletClient, http, type WalletClient } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { anvilChain } from "@/lib/wagmi";
+import { anvilChain, walletTransportOptions } from "@/lib/wagmi";
 import {
   DEMO_ACCOUNTS,
   DEMO_ACCOUNT_STORAGE_KEY,
@@ -86,7 +86,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     return createWalletClient({
       account: privateKeyToAccount(demoAccount.privateKey),
       chain: anvilChain,
-      transport: http(rpcUrl),
+      transport: http(rpcUrl, walletTransportOptions),
     });
   }, [demoAccount]);
 
