@@ -31,7 +31,7 @@
     "tailwind-merge": "3.7.1",
     "three": "0.187.0",
     "viem": "2.58.8",
-    "wagmi": "2.19.5"
+    "wagmi": "3.7.11"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
