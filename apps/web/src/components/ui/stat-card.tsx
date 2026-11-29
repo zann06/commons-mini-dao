@@ -67,24 +67,29 @@ export function StatCard({
   }, [loading, reduced, value]);
 
   return (
-    <div className={cn("panel p-5", className)} data-testid={testId}>
+    <div className={cn("panel relative p-5", className)} data-testid={testId}>
+      <span className="absolute right-3 top-3 h-1.5 w-1.5 bg-primary/70" aria-hidden />
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-medium uppercase tracking-[0.12em] text-text-secondary">
+        <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-text-secondary">
           {label}
         </p>
-        {icon ? <span className="text-text-secondary/70">{icon}</span> : null}
+        {icon ? <span className="text-civic/70">{icon}</span> : null}
       </div>
       {loading ? (
-        <Skeleton className="mt-3 h-8 w-24" />
+        <Skeleton className="mt-3 h-9 w-24" />
       ) : (
         <p
           ref={valueRef}
-          className="mono mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink"
+          className="font-display mt-2 text-[30px] font-semibold leading-none tabular-nums tracking-[-0.04em] text-ink"
         >
           {value}
         </p>
       )}
-      {hint ? <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">{hint}</p> : null}
+      {hint ? (
+        <p className="mt-2.5 border-t border-ink/10 pt-2 text-[11px] leading-relaxed text-text-secondary">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }

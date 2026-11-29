@@ -23,10 +23,8 @@ export function CardHeader({
       className={cn("flex flex-wrap items-start justify-between gap-3 px-5 pb-3 pt-4", className)}
     >
       <div className="min-w-0">
-        {eyebrow ? (
-          <p className="hand mb-1 text-[19px] leading-none text-primary">{eyebrow}</p>
-        ) : null}
-        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        {eyebrow ? <p className="section-label mb-2">{eyebrow}</p> : null}
+        <h2 className="font-display text-lg font-semibold tracking-[-0.025em] text-ink">{title}</h2>
         {description ? (
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-text-secondary">
             {description}

@@ -24,7 +24,7 @@ import { ChainBadge } from "@/components/layout/chain-badge";
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { NetworkBanner } from "@/components/layout/network-banner";
 import { WalletButton } from "@/components/wallet/wallet-button";
-import { HeroVisual } from "@/components/landing/hero-visual";
+import { BallotPlate } from "@/components/landing/civic-seal";
 import { LandingStats } from "@/components/landing/landing-stats";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
 
@@ -68,7 +68,18 @@ export function LandingView() {
 
   return (
     <div className="relative overflow-hidden">
-      <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-sm">
+      {/* Nameplate strip: the green band a broadsheet prints above the masthead. */}
+      <div className="bg-primary text-sheet">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-1.5 font-mono text-[8px] font-semibold uppercase tracking-[0.24em] sm:px-6 sm:text-[9px]">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-1.5 w-1.5 bg-highlight" aria-hidden />
+            {t("shell.masthead")}
+          </span>
+          <span className="truncate text-sheet/80">{t("landing.folio")}</span>
+        </div>
+      </div>
+
+      <header className="sticky top-0 z-40 border-b-[1.5px] border-ink/25 bg-background/90 backdrop-blur-sm">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Brand
             // The full lockup needs ~163px. On phones the language toggle and wallet
@@ -100,111 +111,131 @@ export function LandingView() {
             <WalletButton />
           </div>
         </div>
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <div className="rule opacity-70" aria-hidden />
-        </div>
         <NetworkBanner />
       </header>
 
       <main>
         <section className="grid-backdrop relative">
-          <div className="relative mx-auto grid w-full max-w-6xl gap-10 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10 lg:pb-24 lg:pt-20">
-            <div>
-              <Reveal delay={0}>
-                <Badge variant="violet" dot>
-                  {t("landing.badge")}
-                </Badge>
-              </Reveal>
-              <Reveal delay={80}>
-                <h1 className="mt-5 max-w-xl text-balance text-[clamp(40px,6vw,64px)] font-semibold leading-[0.98] tracking-[-0.03em] text-ink">
-                  {t("landing.titleLine1")}{" "}
-                  <span className="scribble">
-                    {t("landing.titleAccent")}
-                    <svg
-                      viewBox="0 0 300 24"
-                      preserveAspectRatio="none"
-                      aria-hidden
-                      focusable="false"
+          <div className="relative mx-auto w-full max-w-6xl px-4 pb-14 pt-8 sm:px-6 lg:pb-24 lg:pt-10">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-y border-ink/25 py-1.5 font-mono text-[8px] font-medium uppercase tracking-[0.22em] text-text-secondary sm:text-[9px]">
+              <span className="inline-flex items-center gap-2 text-civic">
+                <span className="h-1.5 w-1.5 bg-primary" aria-hidden />
+                Commons · {t("shell.masthead")}
+              </span>
+              <span>{t("landing.folio")}</span>
+            </div>
+
+            <div className="grid gap-12 pt-10 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-10 lg:pt-14">
+              <div>
+                <Reveal delay={0}>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="stamp stamp-lg text-primary">{t("landing.heroStamp")}</span>
+                    <Badge variant="violet" dot>
+                      {t("landing.badge")}
+                    </Badge>
+                  </div>
+                </Reveal>
+                <Reveal delay={80}>
+                  <h1 className="mt-6 max-w-xl text-balance font-display text-[clamp(44px,6.5vw,72px)] font-semibold leading-[0.92] tracking-[-0.05em] text-ink">
+                    {t("landing.titleLine1")}{" "}
+                    <span className="marker">{t("landing.titleAccent")}</span>.
+                    <span className="mt-2 block text-primary">{t("landing.titleLine2")}</span>
+                  </h1>
+                </Reveal>
+                <Reveal delay={160}>
+                  <p className="mt-6 max-w-xl text-balance text-base leading-relaxed text-text-secondary sm:text-lg">
+                    {t("landing.lede")}
+                  </p>
+                </Reveal>
+                <Reveal delay={240}>
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                    <ButtonLink
+                      href="/dashboard"
+                      size="lg"
+                      icon={<ArrowRight className="h-4 w-4" aria-hidden />}
                     >
-                      <path pathLength="1" d="M3 15C50 9 110 7 170 10s90 3 127-2" />
-                      <path pathLength="1" d="M16 20c54-5 134-6 198-4s56 0 76-2" />
-                    </svg>
-                  </span>
-                  .<span className="mt-1 block text-primary">{t("landing.titleLine2")}</span>
-                </h1>
-              </Reveal>
-              <Reveal delay={160}>
-                <p className="mt-5 max-w-xl text-balance text-base leading-relaxed text-text-secondary sm:text-lg">
-                  {t("landing.lede")}
-                </p>
-              </Reveal>
-              <Reveal delay={240}>
-                <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <ButtonLink
-                    href="/dashboard"
-                    size="lg"
-                    icon={<ArrowRight className="h-4 w-4" aria-hidden />}
-                  >
-                    {t("landing.ctaDemo")}
-                  </ButtonLink>
-                  <ButtonLink
-                    href="/docs"
-                    variant="secondary"
-                    size="lg"
-                    icon={<BookOpen className="h-4 w-4" aria-hidden />}
-                  >
-                    {t("landing.ctaDocs")}
-                  </ButtonLink>
-                </div>
-              </Reveal>
-              <Reveal delay={320}>
-                <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-text-secondary">
-                  {PROMISE_KEYS.map((key) => (
-                    <li key={key} className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-success" aria-hidden />
-                      {t(key)}
-                    </li>
-                  ))}
-                </ul>
+                      {t("landing.ctaDemo")}
+                    </ButtonLink>
+                    <ButtonLink
+                      href="/docs"
+                      variant="secondary"
+                      size="lg"
+                      icon={<BookOpen className="h-4 w-4" aria-hidden />}
+                    >
+                      {t("landing.ctaDocs")}
+                    </ButtonLink>
+                  </div>
+                </Reveal>
+                <Reveal delay={320}>
+                  <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-ink/15 pt-4 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-text-secondary">
+                    {PROMISE_KEYS.map((key) => (
+                      <li key={key} className="inline-flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 bg-success" aria-hidden />
+                        {t(key)}
+                      </li>
+                    ))}
+                  </ul>
+                </Reveal>
+              </div>
+              <Reveal delay={180} className="relative">
+                <BallotPlate />
               </Reveal>
             </div>
-            <Reveal delay={180} className="relative">
-              <HeroVisual />
-            </Reveal>
           </div>
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+            <p className="section-label">{t("landing.statsLive")}</p>
+            <p className="hand text-[17px] leading-none text-text-secondary">
+              {t("landing.liveState")}
+            </p>
+          </div>
           <LandingStats />
-          <p className="hand mt-2 text-right text-[17px] leading-none text-text-secondary">
-            {t("landing.liveState")}
-          </p>
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-          <div className="max-w-2xl">
-            <p className="section-label">{t("landing.lifecycleLabel")}</p>
-            <h2 className="mt-3 text-balance text-[clamp(30px,4vw,42px)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink">
-              {t("landing.lifecycleTitle")}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-              {t("landing.lifecycleBody")}
-            </p>
+          <div className="border-t-[3px] border-ink pt-5">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <p className="section-label">{t("landing.lifecycleLabel")}</p>
+                <h2 className="mt-3 text-balance font-display text-[clamp(30px,4vw,44px)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink">
+                  {t("landing.lifecycleTitle")}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-text-secondary">
+                  {t("landing.lifecycleBody")}
+                </p>
+              </div>
+              <p className="hand max-w-[14rem] rotate-[-2deg] text-[19px] leading-tight text-primary">
+                {t("landing.lifecycleNote")}
+              </p>
+            </div>
           </div>
 
           <div className="mt-9 grid gap-4 md:grid-cols-3">
             {STEP_KEYS.map((step, index) => (
               <Reveal key={step.titleKey} delay={index * 90}>
-                <div className="panel panel-interactive h-full p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-sm border-[1.5px] border-ink/60 text-primary">
+                <div className="panel panel-interactive relative h-full overflow-hidden p-5">
+                  <span
+                    className="absolute -right-1 -top-3 font-display text-[64px] font-bold leading-none tracking-[-0.06em] text-ink/[0.07]"
+                    aria-hidden
+                  >
+                    0{index + 1}
+                  </span>
+                  <div className="relative flex items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center border-[1.5px] border-ink/60 text-primary">
                       <step.icon className="h-5 w-5" aria-hidden />
                     </span>
-                    <span className="hand text-[22px] leading-none text-primary">0{index + 1}</span>
+                    <span className="stamp stamp-flat text-civic">0{index + 1}</span>
                   </div>
-                  <h3 className="mt-4 text-lg font-semibold text-ink">{t(step.titleKey)}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+                  <h3 className="relative mt-5 font-display text-lg font-semibold text-ink">
+                    {t(step.titleKey)}
+                  </h3>
+                  <p className="relative mt-1.5 text-sm leading-relaxed text-text-secondary">
                     {t(step.bodyKey)}
+                  </p>
+                  <p className="relative mt-4 border-t border-dashed border-ink/20 pt-2 font-mono text-[8px] uppercase tracking-[0.2em] text-text-secondary">
+                    {t("common.onChain")}
                   </p>
                 </div>
               </Reveal>
@@ -212,34 +243,45 @@ export function LandingView() {
           </div>
         </section>
 
-        <section className="relative bg-surface/50">
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <div className="rule" aria-hidden />
-          </div>
+        <section className="relative border-y border-ink/20 bg-surface/60">
           <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="max-w-2xl">
-                <p className="section-label">{t("landing.rulesLabel")}</p>
-                <h2 className="mt-3 text-balance text-[clamp(30px,4vw,42px)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink">
-                  {t("landing.rulesTitle")}
-                </h2>
+            <div className="border-t-[3px] border-ink pt-5">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="max-w-2xl">
+                  <p className="section-label">{t("landing.rulesLabel")}</p>
+                  <h2 className="mt-3 text-balance font-display text-[clamp(30px,4vw,44px)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink">
+                    {t("landing.rulesTitle")}
+                  </h2>
+                </div>
+                <div className="flex flex-col items-start gap-2 sm:items-end">
+                  <p className="hand text-[18px] leading-none text-text-secondary">
+                    {t("landing.rulesNote")}
+                  </p>
+                  <ButtonLink
+                    href="/docs"
+                    variant="ghost"
+                    size="sm"
+                    icon={<ArrowRight className="h-3.5 w-3.5" />}
+                  >
+                    {t("landing.rulesCta")}
+                  </ButtonLink>
+                </div>
               </div>
-              <ButtonLink
-                href="/docs"
-                variant="ghost"
-                size="sm"
-                icon={<ArrowRight className="h-3.5 w-3.5" />}
-              >
-                {t("landing.rulesCta")}
-              </ButtonLink>
             </div>
 
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-px border-[1.5px] border-ink/70 bg-ink/15 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURE_KEYS.map((feature, index) => (
                 <Reveal key={feature.titleKey} delay={index * 60}>
-                  <div className="panel panel-interactive h-full p-5">
-                    <feature.icon className="h-5 w-5 text-primary" aria-hidden />
-                    <h3 className="mt-3 text-base font-semibold text-ink">{t(feature.titleKey)}</h3>
+                  <div className="group h-full bg-surface p-5 transition-colors hover:bg-background/60">
+                    <div className="flex items-center justify-between">
+                      <feature.icon className="h-5 w-5 text-primary" aria-hidden />
+                      <span className="font-mono text-[8px] tracking-[0.2em] text-text-secondary">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 font-display text-base font-semibold text-ink">
+                      {t(feature.titleKey)}
+                    </h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
                       {t(feature.bodyKey)}
                     </p>
@@ -248,15 +290,12 @@ export function LandingView() {
               ))}
             </div>
           </div>
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <div className="rule opacity-70" aria-hidden />
-          </div>
         </section>
 
         <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-24">
-          <div>
+          <div className="border-t-[3px] border-ink pt-5">
             <p className="section-label">{t("landing.quickstartLabel")}</p>
-            <h2 className="mt-3 text-balance text-[clamp(30px,4vw,42px)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink">
+            <h2 className="mt-3 text-balance font-display text-[clamp(30px,4vw,44px)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink">
               {t("landing.quickstartTitle")}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-text-secondary">
@@ -283,11 +322,15 @@ export function LandingView() {
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">
-          <div className="panel relative overflow-hidden p-8 sm:p-10">
+          <div className="crop-marks panel relative overflow-hidden p-8 sm:p-10">
+            <span className="tape -top-2 right-10 rotate-2" aria-hidden />
+            <span className="stamp stamp-lg absolute -bottom-3 right-6 hidden text-primary sm:inline-flex">
+              {t("shell.tickerOpenSource")}
+            </span>
             <div className="relative flex flex-wrap items-center justify-between gap-6">
               <div className="max-w-xl">
-                <p className="hand text-[20px] leading-none text-primary">{t("landing.ctaHand")}</p>
-                <h2 className="mt-2 text-balance text-2xl font-semibold text-ink sm:text-[30px] sm:leading-tight">
+                <p className="section-label">{t("landing.heroStamp")}</p>
+                <h2 className="mt-3 text-balance font-display text-2xl font-semibold text-ink sm:text-[32px] sm:leading-[1.05]">
                   {t("landing.ctaTitle")}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-text-secondary">
@@ -307,16 +350,16 @@ export function LandingView() {
         </section>
       </main>
 
-      <footer>
+      <footer className="border-t-[3px] border-ink">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <div className="rule opacity-70" aria-hidden />
-          <div className="flex flex-wrap items-center justify-between gap-3 py-8 text-xs text-text-secondary">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-4 py-8 text-xs text-text-secondary">
+            <div className="flex items-center gap-3">
               <Brand href="/" subtitle={false} />
-              <span className="ml-2">{t("landing.footerLicensed")}</span>
+              <span className="h-4 w-px bg-ink/20" aria-hidden />
+              <span>{t("landing.footerLicensed")}</span>
             </div>
-            <p className="hand text-[18px] leading-none text-text-secondary">
-              {t("landing.footerNote")}
+            <p className="font-mono text-[8.5px] uppercase tracking-[0.18em] text-text-secondary">
+              {t("landing.footerColophon")}
             </p>
           </div>
         </div>

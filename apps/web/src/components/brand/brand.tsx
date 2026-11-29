@@ -5,13 +5,13 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /**
- * COMMONS seal, redrawn for the print theme.
+ * COMMONS seal.
  *
- * The geometry is unchanged from the dark-theme version — a hexagonal crest with
- * a double rule and three member nodes converging on one apex node — but the
- * treatment is now ink on paper: graphite outline, bottle-green fill, and white
- * nodes knocked out of the green. That keeps the mark legible at 16px in a tab
- * and still survives being printed in one colour.
+ * A circular rubber stamp with a knocked-out ballot check, a dashed inner rule,
+ * and a turmeric registration dot. It is drawn to survive one-colour printing and
+ * to stay legible at 16px in a tab: the check is the only detail that matters at
+ * that size. The old hexagon-and-nodes crest read like a generic network logo;
+ * a stamp reads like a decision that has been recorded.
  */
 export function BrandMark({ className }: { className?: string }) {
   return (
@@ -22,32 +22,24 @@ export function BrandMark({ className }: { className?: string }) {
       focusable="false"
       className={cn("h-8 w-8", className)}
     >
-      {/* Crest body: flat-top hexagon, R=17 around (20, 20). */}
-      <path
-        d="M37 20 28.5 34.72H11.5L3 20 11.5 5.28H28.5Z"
-        fill="#185C3D"
-        stroke="#262622"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      {/* Inset hairline: the second rule of the seal. */}
-      <path
-        d="M33.6 20 26.8 31.78H13.2L6.4 20l6.8-11.78h13.6Z"
+      <circle cx="20" cy="20" r="18" fill="#185C3D" stroke="#262622" strokeWidth="1.6" />
+      <circle
+        cx="20"
+        cy="20"
+        r="14.4"
         stroke="#FBFAF6"
-        strokeOpacity="0.42"
+        strokeOpacity="0.5"
         strokeWidth="0.9"
+        strokeDasharray="1.6 2.2"
+      />
+      <path
+        d="M12.4 20.4 17.2 25.2 27.8 13.8"
+        stroke="#FBFAF6"
+        strokeWidth="3.2"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Consensus emblem: three members, one decision. */}
-      <g stroke="#FBFAF6" strokeOpacity="0.75" strokeWidth="1.5" strokeLinecap="round">
-        <path d="M13.6 26.6 20 13.6" />
-        <path d="M20 26.6V13.6" />
-        <path d="M26.4 26.6 20 13.6" />
-      </g>
-      <circle cx="20" cy="13.6" r="3.1" fill="#FBFAF6" />
-      <circle cx="13.6" cy="26.6" r="2.3" fill="#FBFAF6" />
-      <circle cx="20" cy="26.6" r="2.3" fill="#FBFAF6" />
-      <circle cx="26.4" cy="26.6" r="2.3" fill="#FBFAF6" />
+      <circle cx="30.6" cy="10.4" r="2" fill="#E8C56A" stroke="#262622" strokeWidth="0.8" />
     </svg>
   );
 }
@@ -75,18 +67,18 @@ export function Brand({
         className,
       )}
     >
-      <BrandMark className="shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-3" />
+      <BrandMark className="shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-6" />
       <span className="leading-none">
         <span
           className={cn(
-            "block font-brand text-[15px] font-semibold uppercase tracking-[0.16em] text-ink",
+            "block font-brand text-[16px] font-bold uppercase tracking-[0.2em] text-ink",
             wordmarkClassName,
           )}
         >
           Commons
         </span>
         {subtitle ? (
-          <span className="mt-[5px] block text-[8.5px] font-medium uppercase tracking-[0.22em] text-text-secondary">
+          <span className="mt-[5px] block font-mono text-[8px] font-semibold uppercase tracking-[0.24em] text-civic">
             {t("brand.tagline")}
           </span>
         ) : null}

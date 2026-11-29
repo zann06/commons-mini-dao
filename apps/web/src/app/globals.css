@@ -15,6 +15,9 @@
   --text: #3a3934;
   --muted: #6c6a61;
   --green: #185c3d;
+  --civic: #24426e;
+  --highlight: #e8c56a;
+  --tape: rgba(232, 197, 106, 0.55);
   --hatch: rgba(38, 38, 34, 0.34);
   --hatch-strong: rgba(38, 38, 34, 0.5);
   --grid: rgba(24, 92, 61, 0.075);
@@ -34,9 +37,14 @@
 
   html {
     scroll-behavior: smooth;
-    /* Paper grain: a turbulence texture tinted warm so it never reads as grey noise. */
+    /*
+     * Paper grain plus a faint ruled line every 32px. The rule is what makes the page
+     * read as a ledger sheet rather than a cream SaaS background.
+     */
     background-color: var(--paper);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .14 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .14 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      repeating-linear-gradient(180deg, transparent 0 31px, rgba(38, 38, 34, 0.035) 31px 32px);
   }
 
   body {
@@ -50,13 +58,14 @@
   h3,
   h4 {
     @apply text-ink;
-    font-family: var(--font-inter), system-ui, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: var(--font-space-grotesk), system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
   ::selection {
-    background: rgba(24, 92, 61, 0.18);
+    background: rgba(232, 197, 106, 0.55);
     color: var(--graphite);
   }
 
@@ -211,8 +220,24 @@
   }
 
   .btn-print-primary::before {
-    background: var(--graphite);
+    background: var(--green);
     filter: url(#rough);
+  }
+
+  /*
+   * Primary buttons get a solid turmeric offset instead of the hatch shadow: a
+   * two-colour risograph block that lifts off the page. Secondary/danger keep the
+   * quieter pencil hatch.
+   */
+  .btn-print-primary::after {
+    background: var(--highlight);
+    opacity: 1;
+    filter: url(#pencil);
+  }
+
+  .btn-print-primary:hover:not(:disabled)::after,
+  .btn-print-primary:focus-visible::after {
+    opacity: 1;
   }
 
   .btn-print-danger {
@@ -240,7 +265,10 @@
     text-underline-offset: 5px;
   }
 
-  /* Chip / badge: pill with a wobbled currentColor outline. */
+  /*
+   * Chip / badge: a small printed tag, not a pill. Square corners and a wobbled
+   * currentColor rule make a row of metadata read like stamped index cards.
+   */
   .badge-print {
     position: relative;
     isolation: isolate;
@@ -251,9 +279,9 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    border: 1.3px solid currentColor;
-    border-radius: 999px;
-    opacity: 0.75;
+    border: 1.2px solid currentColor;
+    border-radius: 1px;
+    opacity: 0.7;
     filter: url(#pencil);
   }
 
@@ -277,22 +305,37 @@
     letter-spacing: 0;
   }
 
-  /* Section eyebrow: a short pencil stroke then a handwritten label. */
+  /*
+   * Section eyebrow: a blue-pencil kicker with a short green rule and a folio square.
+   * Monospace and uppercase so it reads as a printed column label, not a subtitle.
+   */
   .section-label {
-    @apply inline-flex items-center gap-2.5 text-primary;
-    font-family: var(--font-caveat), "Segoe Print", "Bradley Hand", cursive;
-    font-size: 24px;
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--civic);
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
     line-height: 1;
+    text-transform: uppercase;
   }
 
   .section-label::before {
     content: "";
-    width: 24px;
-    height: 2px;
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    box-shadow: 2px 2px 0 rgba(24, 92, 61, 0.18);
+  }
+
+  .section-label::after {
+    content: "";
+    width: 26px;
+    height: 1px;
     background: currentColor;
-    border-radius: 2px;
-    transform: rotate(-6deg);
+    opacity: 0.5;
   }
 
   .mono {
@@ -304,18 +347,240 @@
     text-wrap: balance;
   }
 
-  /* Hatched text extrusion used behind display headlines. */
-  .h1-depth {
-    color: transparent;
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--hatch-strong) 0 1.3px,
-      transparent 1.3px 4.5px
+  /*
+   * Rubber stamp. Double rule, mono caps, a small rotation, and a slight opacity so it
+   * sits in the paper instead of floating above it. Colour comes from `currentColor`.
+   */
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 1.8px solid currentColor;
+    border-radius: 2px;
+    padding: 0.28rem 0.55rem;
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: rotate(-2.5deg);
+    box-shadow:
+      inset 0 0 0 2px var(--sheet),
+      inset 0 0 0 3.4px currentColor;
+    opacity: 0.92;
+  }
+
+  .stamp-lg {
+    padding: 0.45rem 0.8rem;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+  }
+
+  .stamp-flat {
+    transform: none;
+  }
+
+  /* Turmeric marker behind a word. Never use on long body copy. */
+  .marker {
+    background-image: linear-gradient(
+      180deg,
+      transparent 50%,
+      rgba(232, 197, 106, 0.72) 50% 93%,
+      transparent 93%
     );
-    -webkit-background-clip: text;
-    background-clip: text;
+    padding-inline: 0.04em;
+  }
+
+  /* Live news crawl: two identical groups, translated by exactly half the track. */
+  .ticker {
+    overflow: hidden;
+    border-block: 1px solid rgba(38, 38, 34, 0.16);
+    background: rgba(251, 250, 246, 0.72);
+  }
+
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker 46s linear infinite;
+  }
+
+  .ticker:hover .ticker-track,
+  .ticker:focus-within .ticker-track {
+    animation-play-state: paused;
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 1.1rem;
+    border-right: 1px solid rgba(38, 38, 34, 0.14);
+    color: var(--muted);
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Ballot punch hole. Selected punches fill with green and keep a paper ring. */
+  .punch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--graphite);
+    border-radius: 50%;
+    background: var(--sheet);
+    box-shadow:
+      inset 0 0 0 3px var(--sheet),
+      inset 0 0 0 4.2px rgba(38, 38, 34, 0.18);
+    transition:
+      background 160ms var(--ease-out),
+      border-color 160ms var(--ease-out);
+  }
+
+  .punch[data-selected="true"] {
+    border-color: var(--green);
+    background: var(--green);
+    box-shadow: inset 0 0 0 3px var(--sheet);
+  }
+
+  .punch[data-selected="true"]::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sheet);
+  }
+
+  /* Tear line across a receipt or ballot stub. */
+  .perforated {
+    position: relative;
+    border-top: 2px dashed rgba(38, 38, 34, 0.32);
+  }
+
+  .perforated::before,
+  .perforated::after {
+    content: "";
+    position: absolute;
+    top: -7px;
+    width: 12px;
+    height: 12px;
+    border: 1px solid rgba(38, 38, 34, 0.22);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+
+  .perforated::before {
+    left: -7px;
+  }
+
+  .perforated::after {
+    right: -7px;
+  }
+
+  /* Dotted leader between a label and its value, like a printed form. */
+  .ledger-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .ledger-row > .leader {
+    flex: 1;
+    border-bottom: 1px dotted rgba(38, 38, 34, 0.34);
+    transform: translateY(-0.2em);
+  }
+
+  /* Vertical masthead text for the workspace spine. */
+  .spine-text {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    letter-spacing: 0.32em;
+  }
+
+  /* Active nav row: a paper tab with a green gutter mark. */
+  .nav-tab {
+    position: relative;
+  }
+
+  .nav-tab[data-active="true"] {
+    background: var(--sheet);
+    box-shadow: 3px 3px 0 rgba(38, 38, 34, 0.09);
+  }
+
+  .nav-tab[data-active="true"]::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    background: var(--green);
+  }
+
+  /* A strip of masking tape, for pinning a notice to the page. */
+  .tape {
+    position: absolute;
+    width: 78px;
+    height: 22px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 5px),
+      var(--tape);
+    border-inline: 1px solid rgba(138, 97, 24, 0.16);
+    box-shadow: 0 1px 2px rgba(38, 38, 34, 0.08);
+    transform: rotate(-3deg);
+  }
+
+  /* Registration corner marks around a plate. */
+  .crop-marks {
+    position: relative;
+  }
+
+  .crop-marks::before,
+  .crop-marks::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: rgba(38, 38, 34, 0.42);
+    border-style: solid;
     pointer-events: none;
-    user-select: none;
+  }
+
+  .crop-marks::before {
+    top: -5px;
+    left: -5px;
+    border-width: 1px 0 0 1px;
+  }
+
+  .crop-marks::after {
+    right: -5px;
+    bottom: -5px;
+    border-width: 0 1px 1px 0;
+  }
+
+  /* Decorative barcode strip for ID cards and receipts. Not a scannable code. */
+  .barcode {
+    height: 18px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--graphite) 0 1.5px,
+      transparent 1.5px 4px,
+      var(--graphite) 4px 7px,
+      transparent 7px 9px,
+      var(--graphite) 9px 10px,
+      transparent 10px 14px
+    );
+    opacity: 0.55;
   }
 
   /* Scribbled underline for a highlighted word. */
@@ -371,66 +636,6 @@
     pointer-events: none;
   }
 
-  /* Slow ambient drift for the hero orb's outer rings. */
-  @keyframes orb-drift {
-    0%,
-    100% {
-      transform: rotate(0deg) scale(1);
-    }
-    50% {
-      transform: rotate(180deg) scale(1.02);
-    }
-  }
-
-  .orb-drift {
-    animation: orb-drift 46s linear infinite;
-  }
-
-  .orb-drift-slow {
-    animation: orb-drift 74s linear infinite reverse;
-  }
-
-  /* A soft pulsing halo behind the 3D scene. */
-  @keyframes halo-pulse {
-    0%,
-    100% {
-      opacity: 0.35;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.6;
-      transform: scale(1.04);
-    }
-  }
-
-  .halo-pulse {
-    animation: halo-pulse 7.5s ease-in-out infinite;
-  }
-
-  /* Sweeping highlight used on live/active indicators. */
-  @keyframes sheen {
-    0% {
-      transform: translateX(-120%);
-    }
-    100% {
-      transform: translateX(220%);
-    }
-  }
-
-  .sheen::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      100deg,
-      transparent 20%,
-      rgba(24, 92, 61, 0.18) 50%,
-      transparent 80%
-    );
-    animation: sheen 3.4s ease-in-out infinite;
-    pointer-events: none;
-  }
-
   .hairline {
     background: linear-gradient(90deg, transparent, #cfc9b8 20%, #cfc9b8 80%, transparent);
     height: 1px;
@@ -444,32 +649,6 @@
     opacity: 0.5;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
     border-radius: inherit;
-  }
-
-  /*
-   * 2D fallback for the hero orb, drawn to match the graphite wireframe used in
-   * the WebGL scene: concentric dashed rings and a hatched core.
-   */
-  .orb-fallback {
-    background:
-      radial-gradient(circle at 50% 50%, rgba(24, 92, 61, 0.1), transparent 62%),
-      repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 7px);
-    border: 1.5px solid var(--graphite);
-    border-radius: 50%;
-    box-shadow: 8px 8px 0 0 rgba(38, 38, 34, 0.08);
-  }
-
-  .orb-grid {
-    background-image:
-      radial-gradient(rgba(38, 38, 34, 0.45) 0.7px, transparent 0.7px),
-      radial-gradient(rgba(24, 92, 61, 0.35) 0.7px, transparent 0.7px);
-    background-size:
-      14px 14px,
-      22px 22px;
-    background-position:
-      0 0,
-      7px 7px;
-    mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 72%);
   }
 }
 
