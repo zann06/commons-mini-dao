@@ -15,17 +15,20 @@ import {
   Vote,
 } from "lucide-react";
 import { Brand } from "@/components/brand/brand";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { ChainBadge } from "./chain-badge";
+import { ChainTicker } from "./chain-ticker";
 import { LanguageToggle } from "./language-toggle";
 import { NetworkBanner } from "./network-banner";
 import { PageTransition } from "./page-transition";
 import { TimeTravelButton } from "./time-travel";
 import { WalletButton } from "@/components/wallet/wallet-button";
+import { useWallet } from "@/components/wallet/wallet-provider";
 import { NAV_ITEMS } from "@/lib/constants";
 import { deployment } from "@/lib/deployment";
+import { shortAddress } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -38,42 +41,49 @@ const ICONS = {
   Vote,
 } as const;
 
+function isActive(pathname: string, href: string) {
+  if (href === "/dashboard") return pathname === "/dashboard";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const { t } = useI18n();
 
   return (
-    <nav className="space-y-1" aria-label={t("nav.primary")}>
-      {NAV_ITEMS.map((item) => {
+    <nav className="space-y-0.5" aria-label={t("nav.primary")}>
+      {NAV_ITEMS.map((item, index) => {
         const Icon = ICONS[item.icon as keyof typeof ICONS] ?? FileText;
-        const active =
-          pathname === item.href ||
-          (item.href !== "/dashboard" && pathname.startsWith(item.href)) ||
-          (item.href === "/dashboard" && pathname === "/dashboard");
+        const active = isActive(pathname, item.href);
         return (
           <Link
             key={item.href}
             href={item.href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
+            data-active={active ? "true" : "false"}
             className={cn(
-              "group flex items-center gap-3 rounded-sm px-3 py-2 text-sm transition-colors",
+              "nav-tab group flex items-center gap-2.5 px-2.5 py-2 text-sm transition-colors",
               active
-                ? "bg-elevated font-semibold text-ink"
+                ? "font-semibold text-ink"
                 : "text-text-secondary hover:bg-elevated/60 hover:text-ink",
             )}
           >
-            <Icon
-              className={cn("h-4 w-4", active ? "text-primary" : "text-text-secondary")}
-              aria-hidden
-            />
             <span
               className={cn(
-                active && "underline decoration-primary decoration-2 underline-offset-4",
+                "w-4 shrink-0 font-mono text-[8.5px] tabular-nums tracking-[0.08em]",
+                active ? "text-civic" : "text-text-secondary/60",
               )}
+              aria-hidden
             >
-              {t(item.labelKey)}
+              {String(index + 1).padStart(2, "0")}
             </span>
+            <Icon
+              className={cn("h-4 w-4 shrink-0", active ? "text-primary" : "text-text-secondary")}
+              aria-hidden
+            />
+            <span className="min-w-0 flex-1 truncate">{t(item.labelKey)}</span>
+            {active ? <span className="h-1.5 w-1.5 bg-primary" aria-hidden /> : null}
           </Link>
         );
       })}
@@ -81,22 +91,38 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function DemoCard() {
+/**
+ * Sidebar membership slip.
+ *
+ * When a wallet is connected this shows the actual address and label from the wallet
+ * provider; otherwise it says so plainly. It never invents a member name or balance.
+ */
+function CitizenCard() {
   const { t } = useI18n();
+  const { address, isConnected, label, mounted } = useWallet();
+  const connected = mounted && isConnected;
 
   return (
-    <div className="rounded-sm border-[1.5px] border-ink/35 bg-background/70 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
-          {t("shell.localDemo")}
+    <div className="relative border-[1.5px] border-ink/40 bg-background/80 p-3 pt-4">
+      <span className="absolute -top-2 left-3 bg-surface px-1 font-mono text-[7.5px] font-semibold uppercase tracking-[0.2em] text-text-secondary">
+        {t("shell.memberCard")}
+      </span>
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-ink/40 bg-surface font-display text-sm font-bold text-primary">
+          {connected ? label.slice(0, 1).toUpperCase() : "?"}
         </span>
-        <Badge variant="outline">{t("common.unaudited")}</Badge>
+        <div className="min-w-0">
+          <p className="truncate font-mono text-[10px] font-semibold text-ink">
+            {connected ? label : t("wallet.notConnected")}
+          </p>
+          <p className="truncate font-mono text-[8px] uppercase tracking-[0.14em] text-text-secondary">
+            {connected && address ? shortAddress(address, 6) : t("shell.localDemo")}
+          </p>
+        </div>
       </div>
-      <p className="mt-2 text-[11px] leading-relaxed text-text-secondary">
-        {t("shell.chainSeeded", { chainId: deployment.chainId })}
-      </p>
-      <div className="mt-2.5">
+      <div className="barcode mt-2.5" aria-hidden />
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <Badge variant="outline">{t("common.unaudited")}</Badge>
         <TimeTravelButton />
       </div>
     </div>
@@ -106,43 +132,57 @@ function DemoCard() {
 export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { t } = useI18n();
+  const pathname = usePathname();
+  const activeItem = NAV_ITEMS.find((item) => isActive(pathname, item.href));
+  const sectionLabel = activeItem ? t(activeItem.labelKey) : t("shell.governanceWorkspace");
 
   return (
     <div className="min-h-screen" data-testid="app-shell">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r-[1.5px] border-ink/25 bg-surface/60 backdrop-blur-sm lg:flex">
-        <div className="px-5 pb-4 pt-6">
-          <Brand />
-        </div>
-        <div className="px-3">
-          <div className="mb-2 flex items-center justify-between px-3">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-text-secondary">
-              {t("shell.demoDao")}
-            </span>
-            <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden />
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] border-r-[1.5px] border-ink/25 bg-surface/70 backdrop-blur-sm lg:flex">
+        {/* Green spine: the bound edge of the printed sheet. */}
+        <div className="w-1.5 shrink-0 bg-primary" aria-hidden />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="border-b border-ink/15 px-5 pb-4 pt-5">
+            <div className="flex items-center justify-between font-mono text-[8px] font-semibold uppercase tracking-[0.22em] text-text-secondary">
+              <span>{t("shell.masthead")}</span>
+              <span className="text-civic">No. 01</span>
+            </div>
+            <Brand className="mt-3" />
           </div>
-          <NavLinks />
-          <div className="mt-4 px-1">
-            <ButtonLink
-              href="/dao/demo/proposals/create"
-              size="md"
-              className="w-full"
-              icon={<Plus className="h-4 w-4" aria-hidden />}
-            >
-              {t("shell.createProposal")}
-            </ButtonLink>
+
+          <div className="px-3 pt-4">
+            <div className="mb-2 flex items-center justify-between px-2 font-mono text-[8px] font-semibold uppercase tracking-[0.2em] text-text-secondary">
+              <span>{t("shell.demoDao")}</span>
+              <span className="inline-flex items-center gap-1 text-success">
+                <span className="h-1.5 w-1.5 bg-success" aria-hidden />
+                {t("shell.tickerLive")}
+              </span>
+            </div>
+            <NavLinks />
+            <div className="mt-4 px-1">
+              <ButtonLink
+                href="/dao/demo/proposals/create"
+                size="md"
+                className="w-full"
+                icon={<Plus className="h-4 w-4" aria-hidden />}
+              >
+                {t("shell.createProposal")}
+              </ButtonLink>
+            </div>
           </div>
-        </div>
-        <div className="mt-auto space-y-3 p-3">
-          <DemoCard />
-          <div className="flex items-center gap-2 px-2 text-[10px] text-text-secondary">
-            <Shield className="h-3 w-3" aria-hidden />
-            <span>{t("shell.mitLicensed")}</span>
+
+          <div className="mt-auto space-y-3 p-3">
+            <CitizenCard />
+            <div className="flex items-center gap-2 px-2 font-mono text-[7.5px] uppercase tracking-[0.16em] text-text-secondary">
+              <Shield className="h-3 w-3 shrink-0" aria-hidden />
+              <span>{t("shell.mitLicensed")}</span>
+            </div>
           </div>
         </div>
       </aside>
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 border-b-[1.5px] border-ink/25 bg-background/85 backdrop-blur-sm">
+      <div className="lg:pl-[264px]">
+        <header className="sticky top-0 z-20 border-b-[1.5px] border-ink/25 bg-background/90 backdrop-blur-sm">
           <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-2">
               <button
@@ -153,13 +193,27 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <Menu className="h-5 w-5" aria-hidden />
               </button>
-              <div className="hidden items-center gap-2 text-xs text-text-secondary sm:flex">
-                <Link href="/dashboard" className="hover:text-ink">
-                  {t("shell.demoDao")}
-                </Link>
-                <span aria-hidden>/</span>
-                <span className="text-ink">{t("shell.governanceWorkspace")}</span>
+
+              <div className="hidden min-w-0 items-center gap-3 sm:flex">
+                <div className="min-w-0">
+                  <p className="font-mono text-[7.5px] font-semibold uppercase tracking-[0.22em] text-civic">
+                    {t("shell.masthead")} · {t("shell.demoDao")}
+                  </p>
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <Link
+                      href="/dashboard"
+                      className="truncate font-display text-[15px] font-semibold leading-none tracking-[-0.03em] text-ink hover:text-primary"
+                    >
+                      {sectionLabel}
+                    </Link>
+                    <span className="hidden h-px w-6 shrink-0 bg-ink/25 md:block" aria-hidden />
+                    <span className="hidden truncate font-mono text-[7.5px] uppercase tracking-[0.16em] text-text-secondary md:block">
+                      {t("shell.edition", { chainId: deployment.chainId })}
+                    </span>
+                  </div>
+                </div>
               </div>
+
               <Brand
                 href="/"
                 className="sm:hidden"
@@ -170,22 +224,25 @@ export function AppShell({ children }: { children: ReactNode }) {
                 wordmarkClassName="hidden min-[480px]:block"
               />
             </div>
+
             <div className="flex shrink-0 items-center gap-2">
-              {/* The chain badge is redundant on phones: the banner below the header reports
-                  offline state, and the sidebar demo card carries the chain id. */}
+              {/* The chain badge is redundant on phones: the ticker below the header
+                  reports offline state, and the sidebar card carries the chain id. */}
               <span className="hidden sm:block">
                 <ChainBadge />
               </span>
               <LanguageToggle />
-              {/* Time travel is also in the mobile drawer's demo card, so the header keeps
-                  it only from `sm` up: at 320px the row cannot hold the hamburger, brand,
-                  language toggle, time travel and wallet at once. */}
+              {/* Time travel is also in the mobile drawer's citizen card, so the header
+                  keeps it only from `sm` up: at 320px the row cannot hold the hamburger,
+                  brand, language toggle, time travel and wallet at once. */}
               <span className="hidden sm:block">
                 <TimeTravelButton />
               </span>
               <WalletButton />
             </div>
           </div>
+
+          <ChainTicker />
           <NetworkBanner />
         </header>
 
@@ -194,9 +251,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
 
         <footer className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-          <div className="rule-soft mb-3 opacity-60" aria-hidden />
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-text-secondary">
-            <span className="hand text-[17px] leading-none">{t("shell.decideTogether")}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/20 pt-3 font-mono text-[7.5px] uppercase tracking-[0.16em] text-text-secondary">
+            <span className="inline-flex items-center gap-2">
+              <span className="h-1.5 w-1.5 bg-primary" aria-hidden />
+              {t("shell.colophon")}
+            </span>
+            <span className="hand text-[17px] normal-case tracking-normal text-text-secondary">
+              {t("shell.decideTogether")}
+            </span>
             <span>{t("shell.demoDataOnly")}</span>
           </div>
         </footer>
@@ -217,7 +279,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             {t("shell.createProposal")}
           </ButtonLink>
-          <DemoCard />
+          <CitizenCard />
           <WalletButton className="w-full" />
         </div>
       </Dialog>
