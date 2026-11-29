@@ -340,30 +340,54 @@ export function LandingView() {
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">
-          <div className="crop-marks panel relative overflow-hidden p-8 sm:p-10">
-            <span className="tape -top-2 right-10 rotate-2" aria-hidden />
+          {/*
+           * `.crop-marks` owns `::before`/`::after` for the registration corners,
+           * and `.panel` owns the same two pseudo-elements for the sheet border and
+           * hatch. On one element the later rule wins, so the framed sheet silently
+           * degrades to two 10px brackets — which is what made this band read as a
+           * blank white box. The corners therefore go on a wrapper.
+           *
+           * The tape and the stamp also live on the wrapper rather than inside the
+           * panel: they are deliberately offset past the panel edge, and the panel's
+           * `overflow-hidden` was slicing them into slivers.
+           */}
+          <div className="crop-marks relative">
+            <div className="panel relative overflow-hidden p-8 sm:p-10">
+              <div className="relative flex flex-wrap items-center justify-between gap-6">
+                <div className="max-w-xl">
+                  <p className="section-label">{t("landing.heroStamp")}</p>
+                  <h2 className="mt-3 text-balance font-display text-2xl font-semibold text-ink sm:text-[32px] sm:leading-[1.05]">
+                    {t("landing.ctaTitle")}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+                    {t("landing.ctaBody")}
+                  </p>
+                </div>
+                <div className="flex w-full flex-wrap gap-3 sm:w-auto">
+                  <ButtonLink
+                    href="/dashboard"
+                    size="lg"
+                    icon={<ArrowRight className="h-4 w-4" />}
+                    className="w-full sm:w-auto"
+                  >
+                    {t("landing.ctaDashboard")}
+                  </ButtonLink>
+                  <ButtonLink
+                    href="/docs"
+                    size="lg"
+                    variant="secondary"
+                    className="w-full sm:w-auto"
+                  >
+                    {t("landing.ctaHow")}
+                  </ButtonLink>
+                </div>
+              </div>
+            </div>
+
+            <span className="tape -top-3 right-10 rotate-2" aria-hidden />
             <span className="stamp stamp-lg absolute -bottom-3 right-6 hidden text-primary sm:inline-flex">
               {t("shell.tickerOpenSource")}
             </span>
-            <div className="relative flex flex-wrap items-center justify-between gap-6">
-              <div className="max-w-xl">
-                <p className="section-label">{t("landing.heroStamp")}</p>
-                <h2 className="mt-3 text-balance font-display text-2xl font-semibold text-ink sm:text-[32px] sm:leading-[1.05]">
-                  {t("landing.ctaTitle")}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                  {t("landing.ctaBody")}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <ButtonLink href="/dashboard" size="lg" icon={<ArrowRight className="h-4 w-4" />}>
-                  {t("landing.ctaDashboard")}
-                </ButtonLink>
-                <ButtonLink href="/docs" size="lg" variant="secondary">
-                  {t("landing.ctaHow")}
-                </ButtonLink>
-              </div>
-            </div>
           </div>
         </section>
       </main>

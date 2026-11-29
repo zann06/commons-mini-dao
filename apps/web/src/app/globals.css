@@ -540,7 +540,15 @@
     transform: rotate(-3deg);
   }
 
-  /* Registration corner marks around a plate. */
+  /*
+   * Registration corner marks around a plate.
+   *
+   * Both marks are pseudo-elements, which means this class owns `::before` and
+   * `::after` and cannot share an element with `.panel`, `.sheet` or `.btn-print`
+   * — those reserve the same two slots. When they were combined, the later rule
+   * won and a full sheet border collapsed into two 10px corner brackets. Put
+   * `.crop-marks` on a wrapper and the framed surface inside it.
+   */
   .crop-marks {
     position: relative;
   }
