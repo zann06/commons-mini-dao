@@ -1,0 +1,12 @@
+# Issue template chooser.
+#
+# Security reports deliberately do not have a public template: they are routed to
+# GitHub Security Advisories so an exploitable weakness is never filed in the open.
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/zann06/commons-mini-dao/security/advisories/new
+    about: Report an exploitable issue privately. Do not open a public issue — see SECURITY.md.
+  - name: Read the docs first
+    url: https://github.com/zann06/commons-mini-dao/blob/main/README.md
+    about: Setup, commands, and troubleshooting are covered in the README.

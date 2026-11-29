@@ -35,7 +35,7 @@
     "test:e2e": "node scripts/e2e.mjs",
     "demo:verify": "node scripts/verify-demo.mjs",
     "demo:advance": "node scripts/advance-time.mjs",
-    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css}\" --ignore-path .gitignore && npm run contracts:fmt"
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css,yml,yaml}\" --ignore-path .gitignore && npm run contracts:fmt"
   },
   "devDependencies": {
     "concurrently": "10.0.7",
