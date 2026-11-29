@@ -44,17 +44,27 @@ function run(label, args, env = withFoundryPath()) {
   const command = ["npm", ...args]
     .map((part) => (/[\s"]/.test(part) ? `"${part.replace(/"/g, '\\"')}"` : part))
     .join(" ");
-  const result = spawnSync(command, {
-    stdio: "inherit",
-    env,
-    shell: true,
+  // `spawn` (async), not `spawnSync`: a synchronous child blocks this process's event
+  // loop, and Anvil's stdout/stderr are read here. Anvil writes a line per RPC call, so
+  // a blocked parent lets its output pipe fill and then stalls the node mid-test.
+  // Keeping the loop free also means `anvilLogs` captures the full run for debugging.
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, {
+      stdio: "inherit",
+      env,
+      shell: true,
+    });
+    child.on("error", (error) => {
+      reject(new Error(`${label} could not start: ${error.message}`));
+    });
+    child.on("exit", (code) => {
+      if (code === 0) {
+        resolve();
+      } else {
+        reject(new Error(`${label} failed with exit code ${code}`));
+      }
+    });
   });
-  if (result.error) {
-    throw new Error(`${label} could not start: ${result.error.message}`);
-  }
-  if (result.status !== 0) {
-    throw new Error(`${label} failed with exit code ${result.status}`);
-  }
 }
 
 function stopAnvil() {
@@ -107,8 +117,8 @@ async function main() {
   await waitForRpc();
   console.log("Anvil ready at http://127.0.0.1:8545");
 
-  run("Deploy and seed contracts", ["run", "deploy:local"]);
-  run("Run Playwright governance + election lifecycle", ["exec", "--", "playwright", "test"]);
+  await run("Deploy and seed contracts", ["run", "deploy:local"]);
+  await run("Run Playwright governance + election lifecycle", ["exec", "--", "playwright", "test"]);
 
   console.log("\nE2E demo passed.");
 }
