@@ -1,0 +1,56 @@
+name: CodeQL
+
+# Static analysis for the TypeScript/JavaScript surface.
+#
+# Scope, stated plainly: CodeQL does NOT analyse Solidity. The contracts in
+# packages/contracts are covered by the Foundry suite and `forge fmt --check` in
+# ci.yml, not by this workflow. Do not read a green CodeQL run as "the contracts
+# were scanned" — they were not. Solidity static analysis (Slither) is a separate
+# piece of work and is not wired up here.
+#
+# What this does cover: the Next.js app, the scripts, and the test harness —
+# tainted-data flows into the DOM, unsafe URL handling, prototype pollution, and
+# the query set GitHub maintains for JavaScript/TypeScript.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly, so a newly published query finds old code even when nothing changed.
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze JavaScript/TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      # Required to upload results to the code scanning dashboard.
+      security-events: write
+      contents: read
+      actions: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          # No build needed for JS/TS extraction; avoids a full `npm ci` just to scan.
+          build-mode: none
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:javascript-typescript"

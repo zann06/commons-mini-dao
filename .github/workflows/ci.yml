@@ -1,7 +1,12 @@
 name: CI
 
-# Every claim in the README has a command behind it. This workflow is what stops a
-# commit that breaks one of them from landing on main.
+# Every claim in the README has a command behind it. This workflow runs all of them
+# on every push to main and every pull request.
+#
+# `main` is protected: all three jobs below are required status checks, so a red run
+# blocks the merge rather than merely being reported after the fact. A pull request
+# also needs one approving review. Admins can still bypass the rule, which is why the
+# checks are listed here explicitly instead of relying on the setting alone.
 on:
   push:
     branches: [main]
