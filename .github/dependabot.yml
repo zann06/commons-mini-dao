@@ -3,6 +3,13 @@
 # The point of this repo is that it runs offline with no keys. A dependency advisory
 # is therefore the main ongoing risk: it is fixed by bumping a version, not by
 # changing architecture, so it is safe to automate.
+#
+# Groups are split by update type on purpose. Mixing a breaking major into a batch of
+# safe bumps means one incompatible package blocks every good update in the same PR:
+# the first run of this file grouped Tailwind 3->4 and animejs 3->4 together with five
+# unrelated patches, so nothing in that PR could merge. Now a group only ever holds
+# minor/patch updates, and majors arrive as their own clearly-labelled PR that has to
+# be read before it is merged.
 version: 2
 updates:
   # npm workspaces (root + apps/web + packages/*). This also covers
@@ -17,26 +24,39 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      # Batch the noisy families so one PR per ecosystem, not ten.
+      # Safe updates, batched by family so a single advisory does not open ten PRs.
+      # `update-types` is what keeps majors out of these groups.
       react:
         patterns:
           - "react"
           - "react-dom"
           - "@types/react*"
+        update-types:
+          - "minor"
+          - "patch"
       next:
         patterns:
           - "next"
           - "eslint-config-next"
+        update-types:
+          - "minor"
+          - "patch"
       web3:
         patterns:
           - "viem"
           - "wagmi"
           - "@wagmi/*"
           - "@tanstack/*"
+        update-types:
+          - "minor"
+          - "patch"
       three:
         patterns:
           - "three"
           - "@react-three/*"
+        update-types:
+          - "minor"
+          - "patch"
       tooling:
         patterns:
           - "prettier"
@@ -46,11 +66,26 @@ updates:
           - "@vitest/*"
           - "@testing-library/*"
           - "@playwright/test"
-      # Catch-all so an unlisted dependency does not open its own PR. Dependabot
-      # assigns a dependency to the first group that matches, so this must stay last.
+        update-types:
+          - "minor"
+          - "patch"
+      # Catch-all for minor/patch updates that match no named group. Dependabot
+      # assigns a dependency to the first matching group, so this stays last.
       other:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      # Every major bump in one PR, deliberately. These need a human: Tailwind 4 is a
+      # rewrite, TypeScript 7 is the Go port, and React 19.3 already breaks the unit
+      # tests with an invalid-hook-call error. Keeping them together means one PR to
+      # read when planning upgrade work, instead of a trickle that looks mergeable.
+      majors:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
 
   # The three jobs in ci.yml pin actions/checkout, actions/setup-node, etc.
   # Grouped into one PR: three separate bumps of three separate actions is three
