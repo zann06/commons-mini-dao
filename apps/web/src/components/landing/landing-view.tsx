@@ -16,6 +16,7 @@ import {
   Vote,
 } from "lucide-react";
 import { Brand } from "@/components/brand/brand";
+import { GithubMark } from "@/components/brand/github-mark";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CommandBlock } from "@/components/ui/command-block";
@@ -27,6 +28,7 @@ import { WalletButton } from "@/components/wallet/wallet-button";
 import { BallotPlate } from "@/components/landing/civic-seal";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { LandingStats } from "@/components/landing/landing-stats";
+import { PROJECT } from "@/lib/constants";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
 
 const STEP_KEYS: Array<{
@@ -394,11 +396,21 @@ export function LandingView() {
 
       <footer className="border-t-[3px] border-ink">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 py-8 text-xs text-text-secondary">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-8 text-xs text-text-secondary">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <Brand href="/" subtitle={false} />
-              <span className="h-4 w-px bg-ink/20" aria-hidden />
+              <span className="hidden h-4 w-px bg-ink/20 sm:inline-block" aria-hidden />
               <span>{t("landing.footerLicensed")}</span>
+              <span className="hidden h-4 w-px bg-ink/20 sm:inline-block" aria-hidden />
+              <a
+                href={PROJECT.url}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex items-center gap-1.5 underline decoration-ink/25 decoration-dotted underline-offset-4 hover:text-ink hover:decoration-solid"
+              >
+                <GithubMark />
+                {t("landing.footerBy", { author: PROJECT.author })}
+              </a>
             </div>
             <p className="font-mono text-[8.5px] uppercase tracking-[0.18em] text-text-secondary">
               {t("landing.footerColophon")}

@@ -100,6 +100,22 @@ export const GOVERNANCE = {
 } as const;
 
 /**
+ * Project attribution, in one place.
+ *
+ * The footer credits the maintainer and links to the source, so the repository
+ * URL appears in the UI, not only in `package.json`. Keeping the handle and the
+ * URL here means they cannot drift apart between the landing page, the
+ * workspace footer and the README.
+ */
+export const PROJECT = {
+  /** GitHub handle of the maintainer. */
+  author: "zann06",
+  repo: "commons-mini-dao",
+  url: "https://github.com/zann06/commons-mini-dao",
+  license: "MIT",
+} as const;
+
+/**
  * Sidebar entries. `labelKey` is what the shell renders; `label` stays as the
  * English fallback so the array is still readable without the provider.
  */

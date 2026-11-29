@@ -119,6 +119,7 @@ export const en = {
   "shell.chainSeeded":
     "Chain {chainId} · seeded test accounts. Time travel is available for the demo.",
   "shell.mitLicensed": "MIT licensed · contracts unaudited",
+  "shell.builtBy": "Built by @{author}",
   "shell.openMenu": "Open navigation menu",
   "shell.governanceWorkspace": "Governance workspace",
   "shell.decideTogether": "Decide together.",
@@ -290,6 +291,7 @@ export const en = {
   "landing.ctaHow": "How it works",
   "landing.footerLicensed": "MIT licensed",
   "landing.footerNote": "local demo only · contracts unaudited",
+  "landing.footerBy": "Built by @{author}",
   "landing.statsVotingPower": "Voting power",
   "landing.statsVotingPowerHint": "ERC-20 Votes supply",
   "landing.statsProposals": "Proposals",

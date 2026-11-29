@@ -15,6 +15,7 @@ import {
   Vote,
 } from "lucide-react";
 import { Brand } from "@/components/brand/brand";
+import { GithubMark } from "@/components/brand/github-mark";
 import { ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +29,7 @@ import { RouteProgress } from "./route-progress";
 import { TimeTravelButton } from "./time-travel";
 import { WalletButton } from "@/components/wallet/wallet-button";
 import { useWallet } from "@/components/wallet/wallet-provider";
-import { NAV_ITEMS } from "@/lib/constants";
+import { NAV_ITEMS, PROJECT } from "@/lib/constants";
 import { deployment } from "@/lib/deployment";
 import { shortAddress } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -177,7 +178,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             <CitizenCard />
             <div className="flex items-center gap-2 px-2 font-mono text-[7.5px] uppercase tracking-[0.16em] text-text-secondary">
               <Shield className="h-3 w-3 shrink-0" aria-hidden />
-              <span>{t("shell.mitLicensed")}</span>
+              <a
+                href={`${PROJECT.url}/blob/main/LICENSE`}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="underline decoration-ink/25 decoration-dotted underline-offset-4 hover:text-ink hover:decoration-solid"
+              >
+                {t("shell.mitLicensed")}
+              </a>
             </div>
           </div>
         </div>
@@ -254,10 +262,22 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
 
         <footer className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/20 pt-3 font-mono text-[7.5px] uppercase tracking-[0.16em] text-text-secondary">
-            <span className="inline-flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-primary" aria-hidden />
-              {t("shell.colophon")}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-ink/20 pt-3 font-mono text-[7.5px] uppercase tracking-[0.16em] text-text-secondary">
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2">
+                <span className="h-1.5 w-1.5 bg-primary" aria-hidden />
+                {t("shell.colophon")}
+              </span>
+              <span className="hidden h-3 w-px bg-ink/20 sm:inline-block" aria-hidden />
+              <a
+                href={PROJECT.url}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex items-center gap-1.5 underline decoration-ink/25 decoration-dotted underline-offset-4 hover:text-ink hover:decoration-solid"
+              >
+                <GithubMark className="h-3 w-3 shrink-0" />
+                {t("shell.builtBy", { author: PROJECT.author })}
+              </a>
             </span>
             <span className="hand text-[17px] normal-case tracking-normal text-text-secondary">
               {t("shell.decideTogether")}

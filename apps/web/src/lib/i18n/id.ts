@@ -124,6 +124,7 @@ export const id: Record<TranslationKey, string> = {
   "shell.chainSeeded":
     "Chain {chainId} · akun uji yang sudah di-seed. Time travel tersedia untuk demo.",
   "shell.mitLicensed": "Lisensi MIT · kontrak belum diaudit",
+  "shell.builtBy": "Dibuat oleh @{author}",
   "shell.openMenu": "Buka menu navigasi",
   "shell.governanceWorkspace": "Ruang kerja governance",
   "shell.decideTogether": "Putuskan bersama.",
@@ -294,6 +295,7 @@ export const id: Record<TranslationKey, string> = {
   "landing.ctaHow": "Cara kerjanya",
   "landing.footerLicensed": "Lisensi MIT",
   "landing.footerNote": "hanya demo lokal · kontrak belum diaudit",
+  "landing.footerBy": "Dibuat oleh @{author}",
   "landing.statsVotingPower": "Kekuatan suara",
   "landing.statsVotingPowerHint": "Suplai ERC-20 Votes",
   "landing.statsProposals": "Proposal",

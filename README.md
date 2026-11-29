@@ -413,4 +413,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Please do
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Dependencies retain their own licenses; OpenZeppelin Contracts is MIT.
+MIT — see [LICENSE](LICENSE). Copyright © 2026 [zann06](https://github.com/zann06). Dependencies retain their own licenses; OpenZeppelin Contracts is MIT.
