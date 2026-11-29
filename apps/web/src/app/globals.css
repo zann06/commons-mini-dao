@@ -698,6 +698,47 @@
     height: 1px;
   }
 
+  /*
+   * Route-progress rail. An indeterminate bar: it advances toward the right edge
+   * but never arrives, because there is no real progress to report — the router
+   * only tells us "started" and "committed". Reaching 85% and easing out reads as
+   * "working" without lying about how much is left.
+   */
+  @keyframes route-progress {
+    0% {
+      transform: scaleX(0.02);
+    }
+    40% {
+      transform: scaleX(0.55);
+    }
+    100% {
+      transform: scaleX(0.85);
+    }
+  }
+
+  .route-progress-active {
+    animation: route-progress 12s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+  }
+
+  /* Spinning dashed ring: "working" in the sheet's own ink, no shimmer. */
+  @keyframes pending-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .pending-ring {
+    animation: pending-spin 900ms linear infinite;
+  }
+
+  /* Reduced motion keeps the state, drops the movement. */
+  @media (prefers-reduced-motion: reduce) {
+    .pending-ring {
+      animation: none;
+      border-style: solid;
+    }
+  }
+
   .grain::before {
     content: "";
     position: absolute;

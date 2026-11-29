@@ -21,8 +21,10 @@ import { Badge } from "@/components/ui/badge";
 import { ChainBadge } from "./chain-badge";
 import { ChainTicker } from "./chain-ticker";
 import { LanguageToggle } from "./language-toggle";
+import { NavPendingIndicator } from "./nav-pending-indicator";
 import { NetworkBanner } from "./network-banner";
 import { PageTransition } from "./page-transition";
+import { RouteProgress } from "./route-progress";
 import { TimeTravelButton } from "./time-travel";
 import { WalletButton } from "@/components/wallet/wallet-button";
 import { useWallet } from "@/components/wallet/wallet-provider";
@@ -83,7 +85,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
               aria-hidden
             />
             <span className="min-w-0 flex-1 truncate">{t(item.labelKey)}</span>
-            {active ? <span className="h-1.5 w-1.5 bg-primary" aria-hidden /> : null}
+            <NavPendingIndicator active={active} />
           </Link>
         );
       })}
@@ -183,6 +185,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="lg:pl-[264px]">
         <header className="sticky top-0 z-20 border-b-[1.5px] border-ink/25 bg-background/90 backdrop-blur-sm">
+          <RouteProgress />
           <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-2">
               <button
