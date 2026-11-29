@@ -14,7 +14,7 @@ Decide together. Build together.
 [![Foundry](https://img.shields.io/badge/Foundry-1.10.1-185C3D?style=flat-square&labelColor=262622)](https://book.getfoundry.sh/)
 [![Next.js](https://img.shields.io/badge/Next.js-15-185C3D?style=flat-square&labelColor=262622&logo=nextdotjs&logoColor=white)](apps/web)
 [![wagmi](https://img.shields.io/badge/wagmi-viem-185C3D?style=flat-square&labelColor=262622)](https://wagmi.sh/)
-[![Tests](https://img.shields.io/badge/tests-62%20contract%20%C2%B7%2039%20unit%20%C2%B7%203%20e2e-185C3D?style=flat-square&labelColor=262622)](#verification)
+[![Tests](https://img.shields.io/badge/tests-62%20contract%20%C2%B7%2056%20unit%20%C2%B7%203%20e2e-185C3D?style=flat-square&labelColor=262622)](#verification)
 
 [![Chain: Anvil](https://img.shields.io/badge/chain-Anvil%2031337-8A6118?style=flat-square&labelColor=262622)](#quickstart-fresh-clone)
 [![Status: unaudited](https://img.shields.io/badge/status-unaudited-A33B32?style=flat-square&labelColor=262622)](#contributing--security)
@@ -279,10 +279,11 @@ These are the exact commands that were executed for this build, with their resul
 
 ```text
 npm run contracts:test   → 62 passed, 0 failed (5 treasury, 8 token, 20 election, 29 governor)
-npm run test:web         → 4 files, 39 tests passed (format helpers, governance config, i18n parity, proposal UI)
+npm run test:web         → 8 files, 56 tests passed (format helpers, governance config, i18n parity,
+                           proposal UI, live region, error states, event indexer)
 npm run typecheck        → clean
 npm run lint             → clean (--max-warnings=0)
-npm run build            → production build succeeded (12 routes, including /elections)
+npm run build            → production build succeeded (11 page routes, including /elections)
 npm run format           → clean; `prettier --check` and `forge fmt --check` both report no changes
 npm run demo:verify      → on-chain governor lifecycle passed, including rejected duplicate vote,
                            rejected zero-weight vote, rejected second execution, and a
