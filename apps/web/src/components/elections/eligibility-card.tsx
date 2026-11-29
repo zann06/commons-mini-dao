@@ -22,11 +22,11 @@ export type EligibilityState =
     };
 
 /**
- * Voter eligibility panel — the mockup's "Terverifikasi" badge.
+ * Voter card — the mockup's "Terverifikasi" badge, redrawn as a printed membership slip.
  *
  * There is no whitelist in CommonsElection: eligibility is decided by
  * `token.getPastVotes(voter, snapshotBlock) > 0`, the exact call `castBallot` makes.
- * The panel shows that weight and the block it came from, so the badge is a readout
+ * The panel shows that weight and the block it came from, so the stamp is a readout
  * of contract state rather than an assertion the UI invents.
  */
 export function EligibilityCard({
@@ -66,21 +66,33 @@ export function EligibilityCard({
             }
           : { kind: "ineligible", snapshotBlock: eligibility.snapshotBlock };
 
-  const tone =
-    state.kind === "eligible" || state.kind === "voted"
-      ? "border-success/50 bg-success/[0.06]"
-      : state.kind === "ineligible"
-        ? "border-warning/50 bg-warning/[0.06]"
-        : "border-ink/30 bg-surface/60";
+  const verified = state.kind === "eligible" || state.kind === "voted";
 
-  const Icon =
-    state.kind === "eligible" || state.kind === "voted"
-      ? ShieldCheck
-      : state.kind === "ineligible"
-        ? ShieldQuestion
-        : state.kind === "disconnected"
-          ? Wallet
-          : CircleDashed;
+  const tone = verified
+    ? "border-success/50 bg-success/[0.05]"
+    : state.kind === "ineligible"
+      ? "border-warning/50 bg-warning/[0.05]"
+      : "border-ink/30 bg-surface/60";
+
+  const barTone = verified
+    ? "bg-success"
+    : state.kind === "ineligible"
+      ? "bg-warning"
+      : "bg-ink/25";
+
+  const stampTone = verified
+    ? "text-success"
+    : state.kind === "ineligible"
+      ? "text-warning"
+      : "text-text-secondary";
+
+  const Icon = verified
+    ? ShieldCheck
+    : state.kind === "ineligible"
+      ? ShieldQuestion
+      : state.kind === "disconnected"
+        ? Wallet
+        : CircleDashed;
 
   const title =
     state.kind === "disconnected"
@@ -108,81 +120,84 @@ export function EligibilityCard({
 
   return (
     <div
-      className={cn("rounded-sm border-[1.5px] p-4", tone)}
+      className={cn("relative overflow-hidden border-[1.5px] p-4 pl-5", tone)}
       data-testid="eligibility-card"
       data-eligibility={state.kind}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <span
-            className={cn(
-              "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px]",
-              state.kind === "eligible" || state.kind === "voted"
-                ? "border-success/60 text-success"
-                : state.kind === "ineligible"
-                  ? "border-warning/60 text-warning"
-                  : "border-ink/35 text-text-secondary",
-            )}
-          >
-            <Icon
-              className={cn("h-4 w-4", state.kind === "loading" && "animate-spin")}
-              aria-hidden
-            />
-          </span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <p
-                className={cn(
-                  "text-sm font-semibold",
-                  state.kind === "eligible" || state.kind === "voted"
-                    ? "text-success"
-                    : state.kind === "ineligible"
-                      ? "text-warning"
-                      : "text-ink",
-                )}
-                data-testid="eligibility-status"
-              >
-                {title}
-              </p>
-              {state.kind === "eligible" || state.kind === "voted" ? (
-                <Badge variant="success" dot>
-                  {t("election.yourEligibility")}
-                </Badge>
-              ) : null}
-              {state.kind === "voted" ? (
-                <Badge variant="success">
-                  <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden />
-                  {t("election.stepDone")}
-                </Badge>
-              ) : null}
-            </div>
-            <p className="mt-1 max-w-xl text-xs leading-relaxed text-text-secondary">{body}</p>
+      <span className={cn("absolute inset-y-0 left-0 w-1.5", barTone)} aria-hidden />
+
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[8px] uppercase tracking-[0.18em] text-text-secondary">
+            <span className="font-semibold text-civic">{t("election.voterCard")}</span>
+            <span className="h-px w-5 bg-ink/20" aria-hidden />
+            <span>{t("election.voterSerial")} 01</span>
             {address ? (
-              <p className="mono mt-1.5 text-[11px] text-text-secondary">
-                {shortAddress(address, 6)}
-              </p>
+              <>
+                <span className="h-px w-5 bg-ink/20" aria-hidden />
+                <span className="mono normal-case tracking-normal text-ink">
+                  {shortAddress(address, 6)}
+                </span>
+              </>
             ) : null}
+          </div>
+
+          <div className="mt-3 flex items-start gap-3">
+            <span
+              className={cn(
+                "flex h-9 w-9 shrink-0 items-center justify-center border-[1.5px]",
+                verified
+                  ? "border-success/60 text-success"
+                  : state.kind === "ineligible"
+                    ? "border-warning/60 text-warning"
+                    : "border-ink/35 text-text-secondary",
+              )}
+            >
+              <Icon
+                className={cn("h-4 w-4", state.kind === "loading" && "animate-spin")}
+                aria-hidden
+              />
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={cn("stamp", stampTone)} data-testid="eligibility-status">
+                  {title}
+                </span>
+                {verified ? (
+                  <Badge variant="success" dot>
+                    {t("election.yourEligibility")}
+                  </Badge>
+                ) : null}
+                {state.kind === "voted" ? (
+                  <Badge variant="success">
+                    <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden />
+                    {t("election.stepDone")}
+                  </Badge>
+                ) : null}
+              </div>
+              <p className="mt-2 max-w-xl text-xs leading-relaxed text-text-secondary">{body}</p>
+            </div>
           </div>
         </div>
 
-        {state.kind === "eligible" || state.kind === "voted" ? (
-          <dl className="flex shrink-0 gap-5 text-right">
+        {verified ? (
+          <dl className="flex w-full shrink-0 gap-6 border-t border-ink/15 pt-3 text-left sm:w-auto sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0 sm:text-right">
             <div>
-              <dt className="text-[10px] uppercase tracking-[0.14em] text-text-secondary">
+              <dt className="font-mono text-[8px] uppercase tracking-[0.16em] text-text-secondary">
                 {t("election.statusWeight")}
               </dt>
               <dd
-                className="mono mt-0.5 text-sm font-semibold tabular-nums text-ink"
+                className="mt-1 font-display text-xl font-semibold tabular-nums leading-none text-ink"
                 data-testid="eligibility-weight"
               >
                 {formatToken(state.weight, 18, 2, intlLocale)} CMNS
               </dd>
             </div>
             <div>
-              <dt className="text-[10px] uppercase tracking-[0.14em] text-text-secondary">
+              <dt className="font-mono text-[8px] uppercase tracking-[0.16em] text-text-secondary">
                 {t("election.statusSnapshot")}
               </dt>
-              <dd className="mono mt-0.5 text-sm font-semibold tabular-nums text-ink">
+              <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-ink">
                 #{state.snapshotBlock.toString()}
               </dd>
             </div>

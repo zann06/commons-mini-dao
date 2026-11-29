@@ -24,7 +24,7 @@ import type { ElectionInfo } from "@/types/governance";
 export type BallotChoice = { kind: "candidate"; index: number } | { kind: "abstain" };
 
 /**
- * The ballot card: candidate rows, the confirm step, and the action bar.
+ * The ballot paper: candidate rows, the confirm stub, and the action bar.
  *
  * Everything lives in one card on purpose. Splitting "choose" and "confirm" into two
  * cards made the primary button unmount between steps, which is both a worse flow and
@@ -77,8 +77,29 @@ export function CandidatePicker({
   const blocked = hasVoted || busy || !eligible || !votingOpen;
   const canSubmit = Boolean(choice) && !blocked;
 
+  const status = hasVoted
+    ? t("election.stateAlreadyVoted")
+    : !eligible
+      ? t("election.statusIneligible")
+      : !choice
+        ? t("election.stateSelectFirst")
+        : t("election.stateReady");
+
   return (
-    <Card>
+    <Card className="overflow-hidden" data-testid="ballot-paper">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b-[3px] border-ink bg-background/60 px-5 py-2 font-mono text-[8px] uppercase tracking-[0.18em] text-text-secondary">
+        <span className="inline-flex items-center gap-2 font-semibold text-civic">
+          <span className="h-1.5 w-1.5 bg-primary" aria-hidden />
+          {t("election.ballotHeader")}
+        </span>
+        <span>
+          {t("election.ballotSecret")} · {election.candidateCount} {t("election.candidates")}
+        </span>
+        <span className={votingOpen ? "text-primary" : "text-text-secondary"}>
+          {votingOpen ? t("election.stampOpen") : t("election.stampClosed")}
+        </span>
+      </div>
+
       <CardHeader
         eyebrow={t("election.ballot")}
         title={t("election.candidates")}
@@ -86,11 +107,12 @@ export function CandidatePicker({
           votingOpen ? t("election.chooseDescription") : t("election.chooseClosedDescription")
         }
         action={
-          <Badge variant={votingOpen ? "violet" : "neutral"} dot>
+          <span className={votingOpen ? "stamp text-primary" : "stamp text-text-secondary"}>
             {votingOpen ? t("election.badgeSealed") : t("election.resultsRevealed")}
-          </Badge>
+          </span>
         }
       />
+
       <CardContent className="space-y-3 py-5">
         {election.candidates.length === 0 ? (
           <EmptyState
@@ -117,25 +139,39 @@ export function CandidatePicker({
               <div
                 key={candidate.index}
                 className={cn(
-                  "rounded-sm border-[1.5px] p-4 transition-colors",
+                  "relative border-[1.5px] p-3.5 transition-colors sm:p-4",
                   isWinner
-                    ? "border-success bg-success/[0.07]"
+                    ? "border-success bg-success/[0.06]"
                     : isSelected
-                      ? "border-primary bg-primary/[0.07]"
-                      : "border-ink/30 bg-surface/60",
+                      ? "border-primary bg-primary/[0.05]"
+                      : "border-ink/25 bg-surface/70",
                 )}
                 data-testid={`candidate-${candidate.index}`}
               >
                 <div className="flex items-start gap-3">
+                  <div className="flex shrink-0 flex-col items-center gap-1.5 pt-1">
+                    <span
+                      className="punch"
+                      data-selected={isSelected ? "true" : "false"}
+                      aria-hidden
+                    />
+                    <span className="font-mono text-[8px] tabular-nums tracking-[0.08em] text-text-secondary">
+                      {String(candidate.index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+
                   <PaperAvatar
                     name={candidate.name}
                     variantIndex={candidate.index}
-                    size={56}
+                    size={54}
                     className="mt-0.5"
                   />
+
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate text-sm font-semibold text-ink">{candidate.name}</p>
+                      <p className="truncate font-display text-[15px] font-semibold text-ink">
+                        {candidate.name}
+                      </p>
                       {isWinner ? (
                         <Badge variant="success">
                           <Trophy className="mr-1 h-3 w-3" aria-hidden />
@@ -153,26 +189,33 @@ export function CandidatePicker({
                         {candidate.bio}
                       </p>
                     ) : null}
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <div className="h-1.5 min-w-0 flex-1 overflow-hidden border border-ink/20 bg-elevated">
+                        <AnimatedBar
+                          percent={Math.max(share, candidate.votes > 0n ? 2 : 0)}
+                          className={cn(
+                            isWinner ? "bg-success" : isLeading ? "bg-primary" : "bg-primary/40",
+                          )}
+                          delay={candidate.index * 60}
+                        />
+                      </div>
+                      <span className="shrink-0 font-mono text-[9px] tabular-nums text-text-secondary">
+                        {share.toFixed(1)}%
+                      </span>
+                    </div>
                   </div>
+
                   <div className="shrink-0 text-right">
                     <p
-                      className="mono text-sm font-semibold tabular-nums text-ink"
+                      className="font-mono text-sm font-semibold tabular-nums text-ink"
                       data-testid={`candidate-votes-${candidate.index}`}
                     >
                       {formatToken(candidate.votes, 18, 2, intlLocale)}
                     </p>
-                    <p className="text-[11px] text-text-secondary">{share.toFixed(1)}%</p>
+                    <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-text-secondary">
+                      CMNS
+                    </p>
                   </div>
-                </div>
-
-                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-sm border border-ink/20 bg-elevated">
-                  <AnimatedBar
-                    percent={Math.max(share, candidate.votes > 0n ? 2 : 0)}
-                    className={cn(
-                      isWinner ? "bg-success" : isLeading ? "bg-primary" : "bg-primary/40",
-                    )}
-                    delay={candidate.index * 60}
-                  />
                 </div>
 
                 {votingOpen ? (
@@ -180,7 +223,7 @@ export function CandidatePicker({
                     type="button"
                     variant={isSelected ? "primary" : "secondary"}
                     size="sm"
-                    className="mt-3 w-full"
+                    className="mt-3 w-full sm:w-auto"
                     disabled={blocked}
                     onClick={() => onChoose({ kind: "candidate", index: candidate.index })}
                     aria-pressed={isSelected}
@@ -210,17 +253,18 @@ export function CandidatePicker({
 
             {choice ? (
               <div
-                className="space-y-3 rounded-sm border-[1.5px] border-primary/45 bg-primary/[0.05] p-4"
+                className="relative border-[1.5px] border-primary/50 bg-primary/[0.04] p-4 pt-5"
                 data-testid="confirm-step"
               >
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                <span className="absolute -top-2 left-3 bg-surface px-1 font-mono text-[8px] font-semibold uppercase tracking-[0.18em] text-primary">
                   {t("election.stepConfirm")}
-                </p>
+                </span>
                 <dl className="space-y-2 text-sm">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="ledger-row">
                     <dt className="text-text-secondary">{t("election.confirmCandidate")}</dt>
+                    <span className="leader" aria-hidden />
                     <dd
-                      className="flex items-center gap-1.5 font-semibold text-ink"
+                      className="flex items-center gap-1.5 text-right font-semibold text-ink"
                       data-testid="confirm-candidate"
                     >
                       {choice.kind === "abstain" ? (
@@ -236,20 +280,24 @@ export function CandidatePicker({
                       )}
                     </dd>
                   </div>
-                  <div className="flex items-start justify-between gap-4 border-t border-ink/10 pt-2">
+                  <div className="ledger-row border-t border-ink/10 pt-2">
                     <dt className="text-text-secondary">{t("election.confirmWeight")}</dt>
-                    <dd className="mono font-semibold tabular-nums text-ink">
+                    <span className="leader" aria-hidden />
+                    <dd className="text-right font-mono font-semibold tabular-nums text-ink">
                       {weight !== undefined
                         ? `${formatToken(weight, 18, 2, intlLocale)} CMNS`
                         : "—"}
                     </dd>
                   </div>
-                  <div className="flex items-start justify-between gap-4 border-t border-ink/10 pt-2">
+                  <div className="ledger-row border-t border-ink/10 pt-2">
                     <dt className="text-text-secondary">{t("election.confirmContract")}</dt>
-                    <dd className="mono text-xs text-ink">{shortAddress(election.address, 6)}</dd>
+                    <span className="leader" aria-hidden />
+                    <dd className="text-right font-mono text-xs text-ink">
+                      {shortAddress(election.address, 6)}
+                    </dd>
                   </div>
                 </dl>
-                <p className="text-[11px] leading-relaxed text-text-secondary">
+                <p className="mt-3 text-[11px] leading-relaxed text-text-secondary">
                   {choice.kind === "abstain"
                     ? t("election.abstainHint")
                     : t("election.confirmBody")}
@@ -257,48 +305,43 @@ export function CandidatePicker({
               </div>
             ) : null}
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-ink/15 pt-4">
-              <Button
-                variant="primary"
-                disabled={!canSubmit}
-                onClick={onCast}
-                data-testid="cast-ballot"
-              >
-                <Vote className="h-4 w-4" aria-hidden />
-                {t("election.confirmSubmit")}
-              </Button>
-
-              <Button
-                variant="ghost"
-                disabled={blocked}
-                onClick={onAbstain}
-                data-testid="abstain-ballot"
-              >
-                <MinusCircle className="h-3.5 w-3.5" aria-hidden />
-                {t("election.abstain")}
-              </Button>
-
-              {choice ? (
+            <div className="border-t border-ink/15 pt-4">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
-                  variant="secondary"
-                  disabled={busy}
-                  onClick={onClear}
-                  data-testid="change-candidate"
+                  variant="primary"
+                  disabled={!canSubmit}
+                  onClick={onCast}
+                  data-testid="cast-ballot"
                 >
-                  <ArrowLeft className="h-4 w-4" aria-hidden />
-                  {t("election.confirmChange")}
+                  <Vote className="h-4 w-4" aria-hidden />
+                  {t("election.confirmSubmit")}
                 </Button>
-              ) : null}
 
-              <span className="text-xs text-text-secondary">
-                {hasVoted
-                  ? t("election.stateAlreadyVoted")
-                  : !eligible
-                    ? t("election.statusIneligible")
-                    : !choice
-                      ? t("election.stateSelectFirst")
-                      : t("election.stateReady")}
-              </span>
+                <Button
+                  variant="ghost"
+                  disabled={blocked}
+                  onClick={onAbstain}
+                  data-testid="abstain-ballot"
+                >
+                  <MinusCircle className="h-3.5 w-3.5" aria-hidden />
+                  {t("election.abstain")}
+                </Button>
+
+                {choice ? (
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={onClear}
+                    data-testid="change-candidate"
+                  >
+                    <ArrowLeft className="h-4 w-4" aria-hidden />
+                    {t("election.confirmChange")}
+                  </Button>
+                ) : null}
+              </div>
+              <p className="mt-3 font-mono text-[9px] uppercase leading-relaxed tracking-[0.12em] text-text-secondary">
+                {status}
+              </p>
             </div>
           </>
         ) : (

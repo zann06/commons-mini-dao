@@ -162,7 +162,7 @@ export function ElectionsView() {
       <LiveRegion testId="election-announcement">{announcement}</LiveRegion>
 
       <Reveal delay={0} offset={12}>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 border-y border-ink/25 py-2.5 text-xs text-text-secondary">
           <Badge variant={votingOpen ? "violet" : "neutral"} dot>
             {votingOpen ? t("election.badgeVotingOpen") : t("election.resultsRevealed")}
           </Badge>
@@ -173,11 +173,9 @@ export function ElectionsView() {
           <Badge variant="outline">{t("election.badgeSealed")}</Badge>
           <Badge variant="outline">{t("election.badgePlurality")}</Badge>
           {isConnected ? (
-            <span className="ml-auto">
+            <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.12em]">
               {t("election.currentPower")}{" "}
-              <span className="mono text-ink">
-                {formatToken(currentVotes, 18, 2, intlLocale)} CMNS
-              </span>
+              <span className="text-ink">{formatToken(currentVotes, 18, 2, intlLocale)} CMNS</span>
             </span>
           ) : null}
         </div>
@@ -185,13 +183,20 @@ export function ElectionsView() {
 
       {!isConnected ? (
         <Reveal delay={60} offset={12}>
-          <Card>
-            <CardContent className="flex flex-wrap items-center justify-between gap-3 py-5">
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-ink">{t("election.connectTitle")}</p>
-                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-text-secondary">
-                  {t("election.connectBody")}
-                </p>
+          <Card className="overflow-hidden">
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-primary py-5">
+              <div className="flex min-w-0 items-start gap-3">
+                <span className="stamp hidden shrink-0 text-primary sm:inline-flex">
+                  {t("wallet.connect")}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-display text-sm font-semibold text-ink">
+                    {t("election.connectTitle")}
+                  </p>
+                  <p className="mt-1 max-w-2xl text-xs leading-relaxed text-text-secondary">
+                    {t("election.connectBody")}
+                  </p>
+                </div>
               </div>
               <WalletButton />
             </CardContent>
@@ -313,9 +318,12 @@ export function ElectionsView() {
           )}
 
           <Reveal delay={240} offset={12}>
-            <div className="flex items-start gap-2 rounded-sm border-[1.5px] border-ink/25 bg-surface/60 px-4 py-3 text-xs leading-relaxed text-text-secondary">
+            <div className="flex items-start gap-3 border-[1.5px] border-warning/30 bg-warning/[0.04] px-4 py-3 text-xs leading-relaxed text-text-secondary">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" aria-hidden />
-              <p>{t("election.securityNote")}</p>
+              <p className="min-w-0 flex-1">{t("election.securityNote")}</p>
+              <span className="stamp hidden shrink-0 text-warning md:inline-flex">
+                {t("election.sealedStamp")}
+              </span>
             </div>
           </Reveal>
         </>

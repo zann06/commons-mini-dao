@@ -2,7 +2,6 @@
 
 import { Activity, Clock3, Lock, Users, Vote } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { AnimatedBar } from "@/components/ui/animated-bar";
 import { useI18n } from "@/lib/i18n";
 import { formatCountdown, formatToken, percentOf } from "@/lib/format";
@@ -11,7 +10,7 @@ import type { ElectionParticipation } from "@/lib/hooks/use-election";
 import type { ElectionInfo } from "@/types/governance";
 
 /**
- * "Provisional results (live)" panel.
+ * "Provisional results (live)" panel — the tally board.
  *
  * Deliberately shows participation rather than per-candidate totals. `tally()` and
  * `getResults()` revert with `ResultsSealed` until the deadline, and this UI does not
@@ -99,39 +98,47 @@ export function LiveResultsPanel({
   ];
 
   return (
-    <Card data-testid="live-results">
+    <Card className="overflow-hidden" data-testid="live-results">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b-[3px] border-ink bg-background/60 px-5 py-2 font-mono text-[8px] uppercase tracking-[0.18em] text-text-secondary">
+        <span className="inline-flex items-center gap-2 font-semibold text-civic">
+          <span className="h-1.5 w-1.5 bg-primary" aria-hidden />
+          {t("election.tallyBoard")}
+        </span>
+        <span>{t("election.liveStamp")}</span>
+        <span className={votingOpen ? "stamp text-primary" : "stamp text-text-secondary"}>
+          {votingOpen ? t("election.badgeSealed") : t("election.resultsRevealed")}
+        </span>
+      </div>
+
       <CardHeader
         eyebrow={t("election.liveSubtitle")}
         title={t("election.liveTitle")}
         description={t("election.liveDescription")}
-        action={
-          <Badge variant={votingOpen ? "violet" : "neutral"} dot>
-            {votingOpen ? t("election.badgeSealed") : t("election.resultsRevealed")}
-          </Badge>
-        }
       />
+
       <CardContent className="space-y-5 py-5">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => (
             <div
               key={stat.key}
-              className="rounded-sm border-[1.5px] border-ink/25 bg-background/50 p-3"
+              className="relative border-[1.5px] border-ink/25 bg-background/50 p-3"
             >
-              <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
-                <stat.icon className="h-3 w-3" aria-hidden />
+              <span className="absolute right-2 top-2 h-1 w-1 bg-primary/60" aria-hidden />
+              <p className="flex items-center gap-1.5 font-mono text-[8px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
+                <stat.icon className="h-3 w-3 shrink-0" aria-hidden />
                 {stat.label}
               </p>
               <p
                 className={cn(
-                  "mt-1.5 text-lg font-semibold tabular-nums text-ink",
-                  stat.mono && "mono",
+                  "mt-2 text-xl font-semibold leading-none tabular-nums text-ink",
+                  stat.mono ? "font-mono" : "font-display",
                 )}
                 data-testid={stat.testId}
               >
                 {isLoading && !participation ? "…" : stat.value}
               </p>
               {stat.hint ? (
-                <p className="mt-0.5 text-[10px] leading-relaxed text-text-secondary">
+                <p className="mt-1.5 border-t border-dotted border-ink/25 pt-1.5 text-[9px] leading-relaxed text-text-secondary">
                   {stat.hint}
                 </p>
               ) : null}
@@ -139,15 +146,16 @@ export function LiveResultsPanel({
           ))}
         </div>
 
-        <div>
-          <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-            <span className="flex items-center gap-1.5 text-text-secondary">
+        <div className="border-t border-ink/20 pt-3">
+          <div className="ledger-row text-xs">
+            <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-text-secondary">
               <Lock className="h-3 w-3" aria-hidden />
               {t("election.liveQuorum")}
             </span>
+            <span className="leader" aria-hidden />
             <span
               className={cn(
-                "font-medium tabular-nums",
+                "font-mono font-semibold tabular-nums",
                 quorumReached ? "text-success" : "text-ink",
               )}
               data-testid="live-quorum"
@@ -159,7 +167,7 @@ export function LiveResultsPanel({
             </span>
           </div>
           <div
-            className="mt-2 h-2 w-full overflow-hidden rounded-sm border border-ink/25 bg-elevated"
+            className="mt-2 h-2.5 w-full overflow-hidden border border-ink/30 bg-elevated"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
@@ -173,7 +181,7 @@ export function LiveResultsPanel({
           </div>
           <p
             className={cn(
-              "mt-1.5 text-[11px] font-medium",
+              "mt-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.12em]",
               quorumReached ? "text-success" : "text-text-secondary",
             )}
           >
@@ -185,7 +193,7 @@ export function LiveResultsPanel({
           <p className="text-xs text-text-secondary">{t("election.liveEmpty")}</p>
         ) : null}
 
-        <div className="flex items-start gap-2 rounded-sm border-[1.5px] border-ink/25 bg-surface/60 px-3 py-2.5 text-[11px] leading-relaxed text-text-secondary">
+        <div className="flex items-start gap-2 border-[1.5px] border-ink/25 bg-surface/60 px-3 py-2.5 text-[11px] leading-relaxed text-text-secondary">
           <Lock className="mt-0.5 h-3 w-3 shrink-0 text-primary" aria-hidden />
           <p>{t("election.liveSealedNote")}</p>
         </div>

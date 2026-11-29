@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { CopyButton } from "@/components/ui/copy-button";
 import { PaperAvatar } from "@/components/elections/paper-avatar";
 import { useI18n } from "@/lib/i18n";
-import { formatToken, formatUtc, shortAddress } from "@/lib/format";
+import { formatToken, shortAddress } from "@/lib/format";
 import { explorerTxUrl } from "@/lib/deployment";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +33,7 @@ export type BallotEvidence = {
 };
 
 /**
- * "Your vote status" — the proof card.
+ * "Your vote status" — the perforated receipt.
  *
  * Deliberately not a thank-you message. Hash, block number, and weight are the values
  * the chain recorded, so the card still renders identically after a page reload: it is
@@ -50,7 +50,16 @@ export function VoteReceiptCard({
   const explorer = explorerTxUrl(evidence.txHash);
 
   return (
-    <Card className="border-success/45" data-testid="ballot-receipt">
+    <Card className="overflow-hidden border-success/45" data-testid="ballot-receipt">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b-[3px] border-ink bg-success/[0.06] px-5 py-2 font-mono text-[8px] uppercase tracking-[0.18em] text-text-secondary">
+        <span className="inline-flex items-center gap-2 font-semibold text-success">
+          <CheckCircle2 className="h-3 w-3" aria-hidden />
+          {t("election.receiptStub")}
+        </span>
+        <span className="mono normal-case tracking-normal">#{evidence.blockNumber.toString()}</span>
+        <span className="stamp text-success">{t("election.stampCertified")}</span>
+      </div>
+
       <CardHeader
         eyebrow={t("election.receiptSubtitle")}
         title={t("election.receiptTitle")}
@@ -62,46 +71,59 @@ export function VoteReceiptCard({
           </Badge>
         }
       />
+
       <CardContent className="space-y-4 py-5">
         <div
           className={cn(
-            "flex items-start gap-2.5 rounded-sm border-[1.5px] px-3.5 py-3 text-sm font-medium",
+            "relative border-[1.5px] px-4 py-4",
             evidence.abstained
-              ? "border-warning/45 bg-warning/[0.06] text-warning"
-              : "border-success/45 bg-success/[0.06] text-success",
+              ? "border-warning/45 bg-warning/[0.05]"
+              : "border-success/45 bg-success/[0.05]",
           )}
         >
-          {evidence.abstained ? (
-            <MinusCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          ) : (
-            <Vote className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          )}
-          <span data-testid="vote-receipt-summary">
-            {evidence.abstained
-              ? t("election.receiptAbstained")
-              : t("election.receiptFor", {
-                  name: evidence.candidateName ?? t("election.confirmCandidate"),
-                })}
-          </span>
-          {evidence.candidateName ? (
-            <PaperAvatar
-              name={evidence.candidateName}
-              variantIndex={evidence.candidateIndex}
-              size={40}
-              className="ml-auto -my-1"
-            />
-          ) : null}
+          <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.18em] text-text-secondary">
+            {t("election.receiptStub")} · No. {evidence.blockNumber.toString()}
+          </p>
+          <div className="mt-2 flex items-center gap-3">
+            {evidence.abstained ? (
+              <MinusCircle className="h-5 w-5 shrink-0 text-warning" aria-hidden />
+            ) : (
+              <Vote className="h-5 w-5 shrink-0 text-success" aria-hidden />
+            )}
+            <span
+              className={cn(
+                "min-w-0 flex-1 font-display text-lg font-semibold leading-tight",
+                evidence.abstained ? "text-warning" : "text-success",
+              )}
+              data-testid="vote-receipt-summary"
+            >
+              {evidence.abstained
+                ? t("election.receiptAbstained")
+                : t("election.receiptFor", {
+                    name: evidence.candidateName ?? t("election.confirmCandidate"),
+                  })}
+            </span>
+            {evidence.candidateName ? (
+              <PaperAvatar
+                name={evidence.candidateName}
+                variantIndex={evidence.candidateIndex}
+                size={44}
+                className="shrink-0"
+              />
+            ) : null}
+          </div>
+          <div className="barcode mt-3" aria-hidden />
         </div>
 
-        <dl className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-sm border-[1.5px] border-ink/25 bg-background/50 p-3 sm:col-span-2">
-            <dt className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
+        <dl className="border-y border-ink/20">
+          <div className="border-b border-dashed border-ink/20 py-2.5">
+            <dt className="flex items-center gap-1.5 font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
               <Hash className="h-3 w-3" aria-hidden />
               {t("election.receiptTx")}
             </dt>
-            <dd className="mt-1.5 flex items-center gap-1.5">
+            <dd className="mt-1.5 flex items-start gap-1.5">
               <code
-                className="mono break-all text-[11px] leading-relaxed text-ink"
+                className="mono min-w-0 break-all text-[11px] leading-relaxed text-ink"
                 data-testid="vote-receipt-tx"
               >
                 {evidence.txHash}
@@ -112,7 +134,7 @@ export function VoteReceiptCard({
                   href={explorer}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="text-primary hover:underline"
+                  className="mt-0.5 shrink-0 text-primary hover:underline"
                   aria-label={t("election.receiptVerify")}
                 >
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden />
@@ -121,43 +143,54 @@ export function VoteReceiptCard({
             </dd>
           </div>
 
-          <div className="rounded-sm border-[1.5px] border-ink/25 bg-background/50 p-3">
-            <dt className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
-              <Layers className="h-3 w-3" aria-hidden />
-              {t("election.receiptBlock")}
-            </dt>
-            <dd className="mono mt-1.5 text-sm font-semibold tabular-nums text-ink">
-              <span data-testid="vote-receipt-block">#{evidence.blockNumber.toString()}</span>
-            </dd>
-          </div>
+          <div className="grid sm:grid-cols-2">
+            <div className="border-b border-dashed border-ink/20 py-2.5 sm:border-b-0 sm:border-r sm:pr-4">
+              <dt className="flex items-center gap-1.5 font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
+                <Layers className="h-3 w-3" aria-hidden />
+                {t("election.receiptBlock")}
+              </dt>
+              <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-ink">
+                <span data-testid="vote-receipt-block">#{evidence.blockNumber.toString()}</span>
+              </dd>
+            </div>
 
-          <div className="rounded-sm border-[1.5px] border-ink/25 bg-background/50 p-3">
-            <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
-              {t("election.receiptWeight")}
-            </dt>
-            <dd className="mono mt-1.5 text-sm font-semibold tabular-nums text-ink">
-              {formatToken(evidence.weight, 18, 2, intlLocale)} CMNS
-            </dd>
-          </div>
+            <div className="border-b border-dashed border-ink/20 py-2.5 sm:border-b-0 sm:pl-4">
+              <dt className="font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
+                {t("election.receiptWeight")}
+              </dt>
+              <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-ink">
+                {formatToken(evidence.weight, 18, 2, intlLocale)} CMNS
+              </dd>
+            </div>
 
-          <div className="rounded-sm border-[1.5px] border-ink/25 bg-background/50 p-3 sm:col-span-2">
-            <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
-              {t("election.receiptVoter")}
-            </dt>
-            <dd className="mono mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-ink">
-              {shortAddress(evidence.voter, 6)}
-              <CopyButton value={evidence.voter} label={t("common.copyAddress")} />
-            </dd>
+            <div className="py-2.5 sm:col-span-2 sm:border-t sm:border-dashed sm:border-ink/20">
+              <dt className="font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
+                {t("election.receiptVoter")}
+              </dt>
+              <dd className="mt-1 flex items-center gap-1.5 font-mono text-sm font-semibold text-ink">
+                {shortAddress(evidence.voter, 6)}
+                <CopyButton value={evidence.voter} label={t("common.copyAddress")} />
+              </dd>
+            </div>
           </div>
         </dl>
 
-        <div className="flex items-start gap-2 rounded-sm border-[1.5px] border-primary/35 bg-primary/[0.05] px-3 py-2.5 text-[11px] leading-relaxed text-text-secondary">
+        <div className="flex items-start gap-2 border-[1.5px] border-primary/35 bg-primary/[0.04] px-3 py-2.5 text-[11px] leading-relaxed text-text-secondary">
           <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 text-primary" aria-hidden />
           <p>
             <span className="font-medium text-ink">{t("election.receiptVerify")}: </span>
             {t("election.receiptVerifyHint")}{" "}
             <code className="mono text-ink">{shortAddress(electionAddress, 4)}</code>
           </p>
+        </div>
+
+        <div className="flex items-end justify-between gap-4 border-t border-dashed border-ink/25 pt-3">
+          <span className="hand text-[18px] leading-none text-primary">
+            {t("election.signature")}
+          </span>
+          <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-text-secondary">
+            {t("election.receiptStub")}
+          </span>
         </div>
       </CardContent>
     </Card>
