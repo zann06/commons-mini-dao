@@ -26,7 +26,7 @@ Decide together. Build together.
 ---
 
 <div align="center">
-<img src="docs/assets/screenshots/01-landing.png" alt="COMMONS landing page: paper-and-ink theme with a graphite wireframe hero" width="880" />
+<img src="docs/assets/screenshots/01-landing.png" alt="COMMONS landing page: civic broadsheet layout with a hexagonal crest, a turmeric-highlighted headline, and the live consensus plate showing the 3D governance orb" width="880" />
 </div>
 
 COMMONS is an open-source, local-first mini DAO governance platform: a Next.js application over real Solidity contracts. Members create proposals, vote with snapshot token power, and execute passed proposals through a governor-enforced timelock and a bounded mock treasury. A separate election contract runs token-weighted plurality votes for a single office, with results sealed until the deadline.
@@ -50,6 +50,7 @@ Every proposal, vote, tally, state transition, treasury grant, ballot, and elect
 - [Project layout](#project-layout)
 - [Configuration](#configuration)
 - [Troubleshooting](#troubleshooting)
+- [Development server latency](#development-server-latency)
 - [Contributing & security](#contributing--security)
 - [License](#license)
 
@@ -107,13 +108,13 @@ After Alice/Bob cast a ballot, the receipt is built from the `BallotCast` log: t
 
 `tally()` and `getResults()` revert with `ResultsSealed` until the deadline, so the live panel reports what is genuinely public: ballots cast, total weight, turnout, and quorum progress — all reconstructed from `BallotCast` events.
 
-<img src="docs/assets/screenshots/05-live-results.png" alt="Live provisional results panel: 2 ballots cast, 140 CMNS vote weight, 70% turnout, quorum reached" width="880" />
+<img src="docs/assets/screenshots/05-live-results.png" alt="Live provisional results panel: 3 ballots cast, 200 CMNS vote weight, 100% turnout, quorum reached" width="880" />
 
 ### Certified outcome
 
-`finalize()` is permissionless and once-only. A tie for first certifies no winner. Here Bob Ramirez is certified with the exact on-chain weight, and the quorum line reads `140 / 100 CMNS` — 100 valid plus 40 abstained.
+`finalize()` is permissionless and once-only. A tie for first certifies no winner. Here Bob Ramirez is certified with the exact on-chain weight, and the quorum line reads `200 / 100 CMNS` — 160 valid plus 40 abstained.
 
-<img src="docs/assets/screenshots/07-certified-result.png" alt="Certified outcome panel: quorum 140 / 100 CMNS, 100 CMNS valid votes, 40 CMNS abstentions, winner Bob Ramirez" width="880" />
+<img src="docs/assets/screenshots/07-certified-result.png" alt="Certified outcome panel: quorum 200 / 100 CMNS, 160 CMNS valid votes, 40 CMNS abstentions, winner Bob Ramirez" width="880" />
 
 ### Anyone can re-check the result
 
@@ -361,18 +362,48 @@ No environment variables are required. Copy `.env.example` to `apps/web/.env.loc
 
 ## Troubleshooting
 
-| Symptom                             | Fix                                                                                                                 |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `RPC offline`, empty data           | Start Anvil (`npm run chain` or `npm run demo`). After restarting the chain, run `npm run deploy:local` and reload. |
-| `forge` / `anvil` not found         | Add `~/.foundry/bin` to `PATH`, or set `FORGE_BIN` / `ANVIL_BIN`.                                                   |
-| Port 8545 already in use            | Stop the existing Anvil instance; `npm run test:e2e` refuses to reuse a busy port.                                  |
-| Wrong network in an injected wallet | Add and switch to chain `31337`, RPC `http://127.0.0.1:8545`; the wallet dialog has both actions.                   |
-| `ProposerHasNoVotes`                | Self-delegate CMNS once from the dashboard, or use Alice/Bob/Charlie.                                               |
-| `ExecutionTooEarly`                 | Queue first, then advance past the 60s delay.                                                                       |
-| `InsufficientBalance` on a grant    | The treasury holds 10 test ETH; redeploy to re-seed.                                                                |
-| Election totals all read `0`        | Expected while voting is open: `tally()` reverts with `ResultsSealed`. Advance time past the window to reveal.      |
-| `ElectionNotOver` when finalizing   | Finalization is timestamp-gated; advance local time past the election deadline first.                               |
-| Playwright browser missing          | `npx playwright install chromium`.                                                                                  |
+| Symptom                             | Fix                                                                                                                                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RPC offline`, empty data           | Start Anvil (`npm run chain` or `npm run demo`). After restarting the chain, run `npm run deploy:local` and reload.                                                                                                                                                 |
+| `forge` / `anvil` not found         | Add `~/.foundry/bin` to `PATH`, or set `FORGE_BIN` / `ANVIL_BIN`.                                                                                                                                                                                                   |
+| Port 8545 already in use            | Stop the existing Anvil instance; `npm run test:e2e` refuses to reuse a busy port.                                                                                                                                                                                  |
+| Wrong network in an injected wallet | Add and switch to chain `31337`, RPC `http://127.0.0.1:8545`; the wallet dialog has both actions.                                                                                                                                                                   |
+| `ProposerHasNoVotes`                | Self-delegate CMNS once from the dashboard, or use Alice/Bob/Charlie.                                                                                                                                                                                               |
+| `ExecutionTooEarly`                 | Queue first, then advance past the 60s delay.                                                                                                                                                                                                                       |
+| `InsufficientBalance` on a grant    | The treasury holds 10 test ETH; redeploy to re-seed.                                                                                                                                                                                                                |
+| Election totals all read `0`        | Expected while voting is open: `tally()` reverts with `ResultsSealed`. Advance time past the window to reveal.                                                                                                                                                      |
+| `ElectionNotOver` when finalizing   | Finalization is timestamp-gated; advance local time past the election deadline first.                                                                                                                                                                               |
+| Playwright browser missing          | `npx playwright install chromium`.                                                                                                                                                                                                                                  |
+| First visit to a page feels slow    | Expected in dev: `next dev` compiles each route on first request. A route can take 10–25s the first time and is cached after. Navigation shows a progress rail and a spinner on the clicked nav row; see [Development server latency](#development-server-latency). |
+
+---
+
+## Development server latency
+
+`npm run demo` runs `next dev`, which compiles each route on its first request. That
+compile is the reason a page can feel heavy the first time you open it: measured on
+this machine, a cold navigation took **15–25s**, while the same navigation in a
+production build (`npm run build` + `npm start`) took **200–590ms**.
+
+This is a dev-server cost, not an application one. Two things make it visible rather
+than confusing:
+
+- **A progress rail** under the workspace header appears on any internal navigation and
+  clears when the new route commits. It is deliberately indeterminate — the router only
+  reports "started" and "committed", so the bar never claims to know how much is left.
+- **A spinner on the clicked nav row**, driven by Next's own `useLinkStatus`, so the row
+  you clicked is the one that shows it is working.
+
+Both are announced through a polite live region, and both degrade to a static mark
+under `prefers-reduced-motion`. The route-level `loading.tsx` skeletons still render
+the page shape while the segment is fetched.
+
+If you want navigation to feel like production while developing, run the built app:
+
+```bash
+npm run build
+npm start
+```
 
 ---
 
