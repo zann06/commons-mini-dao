@@ -97,38 +97,66 @@ export function CivicSeal({ ringLabel, className }: { ringLabel: string; classNa
 }
 
 /**
- * The landing hero plate: a specimen ballot with a seal pressed over its corner.
+ * The specimen ballot slip: a specimen ballot with a seal pressed over its corner.
  *
  * Everything on the slip is deliberately generic — the rows say "Candidate A/B/C" and
  * the card is stamped SPECIMEN, so no visitor can mistake the illustration for a live
  * election result. Real numbers live in `LandingStats`, which reads the contracts.
+ *
+ * `compact` drops the instruction paragraph, the marginalia and the barcode. It is
+ * used when the slip is inset over the hero plate, where that detail would be too
+ * small to read and would only add noise.
  */
-export function BallotPlate() {
+export function BallotPlate({ compact = false }: { compact?: boolean }) {
   const { t } = useI18n();
   const reduced = useReducedMotion();
   const rows = ["A", "B", "C"];
 
   return (
-    <div className="relative mx-auto w-full max-w-[430px] pb-10 lg:mr-2">
+    <div
+      className={cn("relative mx-auto w-full max-w-[430px]", compact ? "pb-7" : "pb-10 lg:mr-2")}
+    >
       {/* Turmeric offset sheet: a second colour pass slightly out of register. */}
       <div
-        className="absolute inset-x-2 bottom-12 top-2 translate-x-2.5 translate-y-2.5 bg-highlight/55"
+        className={cn(
+          "absolute translate-x-2.5 translate-y-2.5 bg-highlight/55",
+          compact ? "inset-x-2 bottom-8 top-2" : "inset-x-2 bottom-12 top-2",
+        )}
         aria-hidden
       />
 
-      <div className="crop-marks relative border-[1.5px] border-ink bg-surface px-5 pb-4 pt-6 shadow-[7px_7px_0_rgba(38,38,34,0.08)] sm:px-6">
+      <div
+        className={cn(
+          "crop-marks relative border-[1.5px] border-ink bg-surface shadow-[7px_7px_0_rgba(38,38,34,0.08)]",
+          compact ? "px-3.5 pb-3 pt-4" : "px-5 pb-4 pt-6 sm:px-6",
+        )}
+      >
         <span className="tape -top-3 left-8 -rotate-2" aria-hidden />
 
-        <div className="flex items-start justify-between gap-3 border-b-[3px] border-ink pb-3">
+        <div
+          className={cn(
+            "flex items-start justify-between gap-3 border-b-[3px] border-ink",
+            compact ? "pb-2" : "pb-3",
+          )}
+        >
           <div className="min-w-0">
             <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.26em] text-civic">
               Commons / {t("shell.masthead")}
             </p>
-            <p className="font-display text-[26px] font-semibold leading-none tracking-[-0.04em] text-ink">
+            <p
+              className={cn(
+                "font-display font-semibold leading-none tracking-[-0.04em] text-ink",
+                compact ? "text-[17px]" : "text-[26px]",
+              )}
+            >
               {t("election.ballotHeader")}
             </p>
           </div>
-          <span className="stamp shrink-0 text-danger">{t("landing.specimen")}</span>
+          <span
+            className={cn("stamp shrink-0 text-danger", compact && "scale-90 origin-top-right")}
+          >
+            {t("landing.specimen")}
+          </span>
         </div>
 
         <div className="flex items-center justify-between gap-2 border-b border-ink/20 py-2 font-mono text-[8px] uppercase tracking-[0.16em] text-text-secondary">
@@ -136,11 +164,18 @@ export function BallotPlate() {
           <span className="text-civic">Anvil · 31337</span>
         </div>
 
-        <p className="mt-3 text-[11px] leading-relaxed text-text-secondary">
-          {t("landing.ballotInstruction")}
-        </p>
+        {compact ? null : (
+          <p className="mt-3 text-[11px] leading-relaxed text-text-secondary">
+            {t("landing.ballotInstruction")}
+          </p>
+        )}
 
-        <ul className="mt-3 space-y-1 border-y border-dashed border-ink/25 py-2.5">
+        <ul
+          className={cn(
+            "space-y-1 border-y border-dashed border-ink/25 py-2.5",
+            compact ? "mt-2" : "mt-3",
+          )}
+        >
           {rows.map((letter, index) => {
             const selected = index === 0;
             return (
@@ -169,33 +204,38 @@ export function BallotPlate() {
           })}
         </ul>
 
-        <div className="mt-3 flex items-end justify-between gap-4">
-          <div className="min-w-0">
-            <p className="hand text-[19px] leading-none text-primary">{t("landing.heroNote")}</p>
-            <p className="mt-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-text-secondary">
-              {t("landing.ballotIssued")}
-            </p>
+        {compact ? null : (
+          <div className="mt-3 flex items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="hand text-[19px] leading-none text-primary">{t("landing.heroNote")}</p>
+              <p className="mt-1.5 font-mono text-[8px] uppercase tracking-[0.18em] text-text-secondary">
+                {t("landing.ballotIssued")}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-1.5">
+              <span className="barcode w-24" aria-hidden />
+              <span className="font-mono text-[8px] tracking-[0.2em] text-text-secondary">
+                0 0 0 1 · A N V
+              </span>
+            </div>
           </div>
-          <div className="flex shrink-0 flex-col items-end gap-1.5">
-            <span className="barcode w-24" aria-hidden />
-            <span className="font-mono text-[8px] tracking-[0.2em] text-text-secondary">
-              0 0 0 1 · A N V
-            </span>
-          </div>
-        </div>
+        )}
 
-        <div className="perforated mt-4 pt-3">
-          <div className="flex items-center justify-between font-mono text-[8px] uppercase tracking-[0.18em] text-text-secondary">
-            <span>{t("landing.folio")}</span>
-            <span className="text-civic">MIT · 2026</span>
+        {compact ? null : (
+          <div className="perforated mt-4 pt-3">
+            <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.18em] text-text-secondary">
+              <span className="truncate">{t("landing.folio")}</span>
+              <span className="shrink-0 text-civic">MIT · 2026</span>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <CivicSeal
         ringLabel={t("shell.masthead")}
         className={cn(
-          "absolute -bottom-2 -left-4 w-[118px] sm:-left-8 sm:w-[132px]",
+          "absolute -bottom-1 -left-4",
+          compact ? "w-[68px] sm:-left-5 sm:w-[74px]" : "w-[118px] sm:-left-8 sm:w-[132px]",
           !reduced && "animate-stamp-press",
         )}
       />

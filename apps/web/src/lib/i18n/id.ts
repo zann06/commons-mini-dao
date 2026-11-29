@@ -145,6 +145,12 @@ export const id: Record<TranslationKey, string> = {
   "brand.home": "COMMONS — beranda",
   "brand.tagline": "Lembar warga",
 
+  // ── Hero plate annotations ───────────────────────────────────────────────
+  "hero.plate": "Piring konsensus",
+  "hero.snapshot": "Snapshot",
+  "hero.oneOutcome": "satu hasil",
+  "hero.execute": "Eksekusi",
+
   // ── Language switcher ────────────────────────────────────────────────────
   "locale.label": "Bahasa",
   "locale.english": "Inggris",

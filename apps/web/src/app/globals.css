@@ -636,6 +636,55 @@
     pointer-events: none;
   }
 
+  /*
+   * Ambient drift for the hero orb's construction rings. Slow enough to read as
+   * "this thing is alive" without pulling the eye off the headline.
+   */
+  @keyframes orb-drift {
+    0%,
+    100% {
+      transform: rotate(0deg) scale(1);
+    }
+    50% {
+      transform: rotate(180deg) scale(1.02);
+    }
+  }
+
+  .orb-drift {
+    animation: orb-drift 46s linear infinite;
+  }
+
+  .orb-drift-slow {
+    animation: orb-drift 74s linear infinite reverse;
+  }
+
+  /*
+   * 2D fallback for the hero orb, drawn to match the graphite wireframe used in
+   * the WebGL scene: concentric dashed rings and a hatched core. It also shows
+   * while the canvas chunk loads, so the plate is never an empty square.
+   */
+  .orb-fallback {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(24, 92, 61, 0.1), transparent 62%),
+      repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 7px);
+    border: 1.5px solid var(--graphite);
+    border-radius: 50%;
+    box-shadow: 8px 8px 0 0 rgba(38, 38, 34, 0.08);
+  }
+
+  .orb-grid {
+    background-image:
+      radial-gradient(rgba(38, 38, 34, 0.45) 0.7px, transparent 0.7px),
+      radial-gradient(rgba(24, 92, 61, 0.35) 0.7px, transparent 0.7px);
+    background-size:
+      14px 14px,
+      22px 22px;
+    background-position:
+      0 0,
+      7px 7px;
+    mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 72%);
+  }
+
   .hairline {
     background: linear-gradient(90deg, transparent, #cfc9b8 20%, #cfc9b8 80%, transparent);
     height: 1px;

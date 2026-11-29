@@ -140,6 +140,12 @@ export const en = {
   "brand.home": "COMMONS — home",
   "brand.tagline": "Citizen's sheet",
 
+  // ── Hero plate annotations ───────────────────────────────────────────────
+  "hero.plate": "Consensus plate",
+  "hero.snapshot": "Snapshot",
+  "hero.oneOutcome": "one outcome",
+  "hero.execute": "Execute",
+
   // ── Language switcher ────────────────────────────────────────────────────
   "locale.label": "Language",
   "locale.english": "English",

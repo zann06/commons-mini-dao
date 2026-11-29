@@ -25,6 +25,7 @@ import { LanguageToggle } from "@/components/layout/language-toggle";
 import { NetworkBanner } from "@/components/layout/network-banner";
 import { WalletButton } from "@/components/wallet/wallet-button";
 import { BallotPlate } from "@/components/landing/civic-seal";
+import { HeroVisual } from "@/components/landing/hero-visual";
 import { LandingStats } from "@/components/landing/landing-stats";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
 
@@ -178,7 +179,13 @@ export function LandingView() {
                 </Reveal>
               </div>
               <Reveal delay={180} className="relative">
-                <BallotPlate />
+                {/*
+                 * The live orb is the hero image: it is the element that makes the
+                 * front page feel alive. The specimen ballot slip is not layered over
+                 * it — any overlap covers the orb's centre — it runs as a specimen
+                 * beside the lifecycle rules further down the sheet.
+                 */}
+                <HeroVisual />
               </Reveal>
             </div>
           </div>
@@ -212,34 +219,45 @@ export function LandingView() {
             </div>
           </div>
 
-          <div className="mt-9 grid gap-4 md:grid-cols-3">
-            {STEP_KEYS.map((step, index) => (
-              <Reveal key={step.titleKey} delay={index * 90}>
-                <div className="panel panel-interactive relative h-full overflow-hidden p-5">
-                  <span
-                    className="absolute -right-1 -top-3 font-display text-[64px] font-bold leading-none tracking-[-0.06em] text-ink/[0.07]"
-                    aria-hidden
-                  >
-                    0{index + 1}
-                  </span>
-                  <div className="relative flex items-center justify-between">
-                    <span className="flex h-10 w-10 items-center justify-center border-[1.5px] border-ink/60 text-primary">
-                      <step.icon className="h-5 w-5" aria-hidden />
+          <div className="mt-9 grid gap-8 lg:grid-cols-[1fr_320px] lg:items-start">
+            <div className="grid gap-4 md:grid-cols-3">
+              {STEP_KEYS.map((step, index) => (
+                <Reveal key={step.titleKey} delay={index * 90}>
+                  <div className="panel panel-interactive relative h-full overflow-hidden p-5">
+                    <span
+                      className="absolute -right-1 -top-3 font-display text-[64px] font-bold leading-none tracking-[-0.06em] text-ink/[0.07]"
+                      aria-hidden
+                    >
+                      0{index + 1}
                     </span>
-                    <span className="stamp stamp-flat text-civic">0{index + 1}</span>
+                    <div className="relative flex items-center justify-between">
+                      <span className="flex h-10 w-10 items-center justify-center border-[1.5px] border-ink/60 text-primary">
+                        <step.icon className="h-5 w-5" aria-hidden />
+                      </span>
+                      <span className="stamp stamp-flat text-civic">0{index + 1}</span>
+                    </div>
+                    <h3 className="relative mt-5 font-display text-lg font-semibold text-ink">
+                      {t(step.titleKey)}
+                    </h3>
+                    <p className="relative mt-1.5 text-sm leading-relaxed text-text-secondary">
+                      {t(step.bodyKey)}
+                    </p>
+                    <p className="relative mt-4 border-t border-dashed border-ink/20 pt-2 font-mono text-[8px] uppercase tracking-[0.2em] text-text-secondary">
+                      {t("common.onChain")}
+                    </p>
                   </div>
-                  <h3 className="relative mt-5 font-display text-lg font-semibold text-ink">
-                    {t(step.titleKey)}
-                  </h3>
-                  <p className="relative mt-1.5 text-sm leading-relaxed text-text-secondary">
-                    {t(step.bodyKey)}
-                  </p>
-                  <p className="relative mt-4 border-t border-dashed border-ink/20 pt-2 font-mono text-[8px] uppercase tracking-[0.2em] text-text-secondary">
-                    {t("common.onChain")}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
+                </Reveal>
+              ))}
+            </div>
+
+            {/*
+             * The specimen ballot runs as a plate beside the rules rather than over the
+             * hero: at hero size it had to overlap the orb to fit, and covering the
+             * orb's centre defeated the point of rendering it.
+             */}
+            <Reveal delay={240} className="hidden lg:block">
+              <BallotPlate compact />
+            </Reveal>
           </div>
         </section>
 
