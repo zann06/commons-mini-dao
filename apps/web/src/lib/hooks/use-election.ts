@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { usePublicClient } from "wagmi";
 import { parseEventLogs } from "viem";
@@ -10,6 +11,7 @@ import {
   isDeploymentConfigured,
   isElectionConfigured,
 } from "@/lib/deployment";
+import { useEventIndex } from "@/lib/hooks/use-event-index";
 import type { ElectionCandidate, ElectionInfo, ElectionTally } from "@/types/governance";
 
 const ELECTION_STATE = { Active: 0, Finalized: 1, Invalid: 2 } as const;
@@ -253,76 +255,93 @@ export function useElectionParticipation(election: ElectionInfo | undefined, ena
   const publicClient = usePublicClient();
   const address = contracts.election;
 
-  const query = useQuery({
-    queryKey: ["election-participation", address, election?.snapshotBlock.toString()],
-    enabled: Boolean(enabled && publicClient && address && election),
-    refetchInterval: 4000,
-    queryFn: async (): Promise<ElectionParticipation> => {
-      if (!publicClient || !address || !election) throw new Error("No election deployed");
+  // Incremental cursor shared with the activity feed: a poll with no new block costs one
+  // `eth_blockNumber`, not a full `eth_getLogs` from the deployment block.
+  const {
+    snapshot,
+    isLoading: logsLoading,
+    isError: logsError,
+    refetch: refetchLogs,
+  } = useEventIndex(enabled ? address : undefined, deployment.deploymentBlock || 0, 4_000);
 
-      const fromBlock = BigInt(deployment.deploymentBlock || 0);
-      const [logs, eligibleSupply] = await Promise.all([
-        publicClient.getLogs({ address, fromBlock, toBlock: "latest" }),
-        publicClient
-          .readContract({
-            address: contracts.token,
-            abi: tokenAbi,
-            functionName: "getPastTotalSupply",
-            args: [election.snapshotBlock],
-          })
-          .catch(() => 0n),
-      ]);
-
-      const ballots = parseEventLogs({ abi: electionAbi, logs, eventName: "BallotCast" });
-
-      let weight = 0n;
-      let validWeight = 0n;
-      let abstainWeight = 0n;
-      const voters = new Set<string>();
-      const ballotsFound: BallotLog[] = [];
-
-      for (const event of ballots) {
-        const voter = event.args.voter.toLowerCase() as `0x${string}`;
-        // One ballot per address is enforced by the contract, but de-duplicating keeps the
-        // count correct even if a log range is queried twice after a chain reset.
-        if (voters.has(voter)) continue;
-        voters.add(voter);
-
-        const ballotWeight = event.args.weight;
-        const abstained = event.args.abstained;
-        weight += ballotWeight;
-        if (abstained) {
-          abstainWeight += ballotWeight;
-        } else {
-          validWeight += ballotWeight;
-        }
-
-        ballotsFound.push({
-          voter,
-          abstained,
-          candidateIndex: Number(event.args.candidateIndex),
-          weight: ballotWeight,
-          txHash: event.transactionHash,
-          blockNumber: event.blockNumber,
-        });
-      }
-
-      return {
-        voters: voters.size,
-        weight,
-        validWeight,
-        abstainWeight,
-        eligibleSupply,
-        ballots: ballotsFound,
-      };
+  const supplyQuery = useQuery({
+    queryKey: ["election-eligible-supply", election?.snapshotBlock.toString()],
+    enabled: Boolean(enabled && election && publicClient),
+    // The snapshot supply is immutable for a given block; read it once per election.
+    staleTime: Infinity,
+    queryFn: async (): Promise<bigint> => {
+      if (!publicClient || !election) throw new Error("No election deployed");
+      return publicClient
+        .readContract({
+          address: contracts.token,
+          abi: tokenAbi,
+          functionName: "getPastTotalSupply",
+          args: [election.snapshotBlock],
+        })
+        .catch(() => 0n);
     },
   });
 
+  const logs = snapshot?.logs;
+
+  const participation = useMemo((): ElectionParticipation | undefined => {
+    if (!logs || !election) return undefined;
+
+    const ballots = parseEventLogs({
+      abi: electionAbi,
+      logs: [...logs],
+      eventName: "BallotCast",
+    });
+
+    let weight = 0n;
+    let validWeight = 0n;
+    let abstainWeight = 0n;
+    const voters = new Set<string>();
+    const ballotsFound: BallotLog[] = [];
+
+    for (const event of ballots) {
+      const voter = event.args.voter.toLowerCase() as `0x${string}`;
+      // One ballot per address is enforced by the contract. The index already de-dupes
+      // by transaction/log, so this is a second guard against a malformed range.
+      if (voters.has(voter)) continue;
+      voters.add(voter);
+
+      const ballotWeight = event.args.weight;
+      const abstained = event.args.abstained;
+      weight += ballotWeight;
+      if (abstained) {
+        abstainWeight += ballotWeight;
+      } else {
+        validWeight += ballotWeight;
+      }
+
+      ballotsFound.push({
+        voter,
+        abstained,
+        candidateIndex: Number(event.args.candidateIndex),
+        weight: ballotWeight,
+        txHash: event.transactionHash,
+        blockNumber: event.blockNumber ?? 0n,
+      });
+    }
+
+    return {
+      voters: voters.size,
+      weight,
+      validWeight,
+      abstainWeight,
+      eligibleSupply: supplyQuery.data ?? 0n,
+      ballots: ballotsFound,
+    };
+  }, [logs, election, supplyQuery.data]);
+
   return {
-    participation: query.data,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    refetch: query.refetch,
+    participation,
+    isLoading: logsLoading || supplyQuery.isLoading,
+    isError: logsError || supplyQuery.isError,
+    refetch: async () => {
+      await Promise.all([refetchLogs(), supplyQuery.refetch()]);
+    },
   };
 }
 

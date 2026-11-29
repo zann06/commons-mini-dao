@@ -10,6 +10,8 @@ import {
   isDeploymentConfigured,
   isElectionConfigured,
 } from "@/lib/deployment";
+import { resolveBlockTimestamps } from "@/lib/chain/block-times";
+import { useEventIndex } from "@/lib/hooks/use-event-index";
 import { formatEth, formatToken } from "@/lib/format";
 import { VOTE_KEY } from "@/lib/constants";
 import { translate, useI18n } from "@/lib/i18n";
@@ -19,74 +21,87 @@ export function useActivity() {
   const publicClient = usePublicClient();
   const { locale, intlLocale } = useI18n();
 
+  const governorIndex = useEventIndex(
+    isDeploymentConfigured ? contracts.governor : undefined,
+    deployment.deploymentBlock || 0,
+    5_000,
+  );
+  const treasuryIndex = useEventIndex(
+    isDeploymentConfigured ? contracts.treasury : undefined,
+    deployment.deploymentBlock || 0,
+    5_000,
+  );
+  const electionIndex = useEventIndex(
+    isElectionConfigured ? contracts.election : undefined,
+    deployment.deploymentBlock || 0,
+    5_000,
+  );
+
+  const governorLogs = governorIndex.snapshot?.logs;
+  const treasuryLogs = treasuryIndex.snapshot?.logs;
+  const electionLogs = electionIndex.snapshot?.logs;
+
+  // The query reruns only when one of the cursors appends new logs or the locale
+  // changes. It is not on a timer of its own, so an idle feed costs nothing.
+  const versions = [
+    governorIndex.snapshot?.version ?? -1,
+    treasuryIndex.snapshot?.version ?? -1,
+    electionIndex.snapshot?.version ?? -1,
+  ].join(":");
+
   const query = useQuery({
     queryKey: [
       "activity",
       contracts.governor,
       contracts.treasury,
       contracts.election,
-      deployment.deploymentBlock,
+      versions,
       locale,
     ],
-    enabled: Boolean(publicClient && isDeploymentConfigured),
-    refetchInterval: 5000,
+    enabled: Boolean(
+      publicClient &&
+      isDeploymentConfigured &&
+      governorLogs &&
+      treasuryLogs &&
+      (electionLogs || !isElectionConfigured),
+    ),
     queryFn: async () => {
-      if (!publicClient) throw new Error("No public client");
-      const fromBlock = BigInt(deployment.deploymentBlock || 0);
-
-      const [governorLogs, treasuryLogs, electionLogs] = await Promise.all([
-        publicClient.getLogs({
-          address: contracts.governor,
-          fromBlock,
-          toBlock: "latest",
-        }),
-        publicClient.getLogs({
-          address: contracts.treasury,
-          fromBlock,
-          toBlock: "latest",
-        }),
-        isElectionConfigured && contracts.election
-          ? publicClient.getLogs({
-              address: contracts.election,
-              fromBlock,
-              toBlock: "latest",
-            })
-          : Promise.resolve([]),
-      ]);
+      if (!publicClient || !governorLogs || !treasuryLogs) {
+        throw new Error("No public client");
+      }
+      const electionLogsSafe = electionLogs ?? [];
 
       const governorEvents = parseEventLogs({
         abi: governorAbi,
-        logs: governorLogs,
+        logs: [...governorLogs],
       });
       const treasuryEvents = parseEventLogs({
         abi: treasuryAbi,
-        logs: treasuryLogs,
+        logs: [...treasuryLogs],
       });
-      const electionEvents = electionLogs.length
-        ? parseEventLogs({ abi: electionAbi, logs: electionLogs })
+      const electionEvents = electionLogsSafe.length
+        ? parseEventLogs({ abi: electionAbi, logs: [...electionLogsSafe] })
         : [];
 
-      const allLogs = [...governorLogs, ...treasuryLogs, ...electionLogs];
-      const uniqueBlocks = [...new Set(allLogs.map((log) => log.blockNumber))];
-      const blocks = await Promise.all(
-        uniqueBlocks.map((blockNumber) =>
-          publicClient.getBlock({ blockNumber }).catch(() => undefined),
+      const allLogs = [...governorLogs, ...treasuryLogs, ...electionLogsSafe];
+      const uniqueBlocks = [
+        ...new Set(
+          allLogs.map((log) => log.blockNumber).filter((block): block is bigint => block !== null),
         ),
-      );
-      const blockTimes = new Map<bigint, bigint>();
-      for (const block of blocks) {
-        if (block) blockTimes.set(block.number, block.timestamp);
-      }
+      ];
+      const blockTimes = await resolveBlockTimestamps(publicClient, uniqueBlocks);
+      const timestampFor = (blockNumber: bigint | null) =>
+        blockNumber === null ? undefined : blockTimes.get(blockNumber);
 
       const items: ActivityItem[] = [];
 
       for (const event of governorEvents) {
         const args = event.args as Record<string, unknown>;
         const base = {
-          blockNumber: event.blockNumber,
+          blockNumber: event.blockNumber ?? 0n,
           txHash: event.transactionHash,
           logIndex: event.logIndex,
-          timestamp: blockTimes.get(event.blockNumber),
+          timestamp: timestampFor(event.blockNumber),
           id: `${event.transactionHash}-${event.logIndex}`,
         };
 
@@ -144,10 +159,10 @@ export function useActivity() {
       for (const event of treasuryEvents) {
         const args = event.args as Record<string, unknown>;
         const base = {
-          blockNumber: event.blockNumber,
+          blockNumber: event.blockNumber ?? 0n,
           txHash: event.transactionHash,
           logIndex: event.logIndex,
-          timestamp: blockTimes.get(event.blockNumber),
+          timestamp: timestampFor(event.blockNumber),
           id: `${event.transactionHash}-${event.logIndex}`,
         };
 
@@ -182,10 +197,10 @@ export function useActivity() {
       for (const event of electionEvents) {
         const args = event.args as Record<string, unknown>;
         const base = {
-          blockNumber: event.blockNumber,
+          blockNumber: event.blockNumber ?? 0n,
           txHash: event.transactionHash,
           logIndex: event.logIndex,
-          timestamp: blockTimes.get(event.blockNumber),
+          timestamp: timestampFor(event.blockNumber),
           id: `${event.transactionHash}-${event.logIndex}`,
         };
 
@@ -247,9 +262,24 @@ export function useActivity() {
 
   return {
     items: query.data ?? [],
-    isLoading: query.isLoading,
-    isError: query.isError,
-    error: query.error,
-    refetch: query.refetch,
+    isLoading:
+      governorIndex.isLoading ||
+      treasuryIndex.isLoading ||
+      (isElectionConfigured && electionIndex.isLoading) ||
+      (Boolean(governorLogs && treasuryLogs) && query.isLoading),
+    isError:
+      governorIndex.isError ||
+      treasuryIndex.isError ||
+      (isElectionConfigured && electionIndex.isError) ||
+      query.isError,
+    error: governorIndex.error ?? treasuryIndex.error ?? electionIndex.error ?? query.error,
+    refetch: async () => {
+      await Promise.all([
+        governorIndex.refetch(),
+        treasuryIndex.refetch(),
+        electionIndex.refetch(),
+        query.refetch(),
+      ]);
+    },
   };
 }
