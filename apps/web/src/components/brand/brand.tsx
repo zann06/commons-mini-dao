@@ -5,13 +5,20 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /**
- * COMMONS seal.
+ * COMMONS seal — the hexagonal crest.
  *
- * A circular rubber stamp with a knocked-out ballot check, a dashed inner rule,
- * and a turmeric registration dot. It is drawn to survive one-colour printing and
- * to stay legible at 16px in a tab: the check is the only detail that matters at
- * that size. The old hexagon-and-nodes crest read like a generic network logo;
- * a stamp reads like a decision that has been recorded.
+ * The geometry carries the product's whole argument and is deliberately kept:
+ * a flat-top hexagon (the assembly floor), a second inner rule (the rulebook),
+ * and three member nodes at the base converging on one apex node (many members,
+ * one decision). Dropping it for a generic stamp or check would delete the only
+ * part of the mark that says "consensus".
+ *
+ * What changed is only the finish, to match the print theme:
+ * - the fill is the civic bottle green, the outline graphite ink;
+ * - the consensus lines are drawn thinner than the nodes so the nodes read first
+ *   at 16px, where the old version turned into a grey smudge;
+ * - the apex node is turmeric — a registration mark that survives one-colour
+ *   printing as a position, and gives the mark one warm accent at full size.
  */
 export function BrandMark({ className }: { className?: string }) {
   return (
@@ -22,24 +29,32 @@ export function BrandMark({ className }: { className?: string }) {
       focusable="false"
       className={cn("h-8 w-8", className)}
     >
-      <circle cx="20" cy="20" r="18" fill="#185C3D" stroke="#262622" strokeWidth="1.6" />
-      <circle
-        cx="20"
-        cy="20"
-        r="14.4"
-        stroke="#FBFAF6"
-        strokeOpacity="0.5"
-        strokeWidth="0.9"
-        strokeDasharray="1.6 2.2"
-      />
+      {/* Crest body: flat-top hexagon, R=17 around (20, 20). */}
       <path
-        d="M12.4 20.4 17.2 25.2 27.8 13.8"
-        stroke="#FBFAF6"
-        strokeWidth="3.2"
-        strokeLinecap="round"
+        d="M37 20 28.5 34.72H11.5L3 20 11.5 5.28H28.5Z"
+        fill="#185C3D"
+        stroke="#262622"
+        strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <circle cx="30.6" cy="10.4" r="2" fill="#E8C56A" stroke="#262622" strokeWidth="0.8" />
+      {/* Inset hairline: the second rule of the seal. */}
+      <path
+        d="M33.6 20 26.8 31.78H13.2L6.4 20l6.8-11.78h13.6Z"
+        stroke="#FBFAF6"
+        strokeOpacity="0.42"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+      {/* Consensus emblem: three members, one decision. */}
+      <g stroke="#FBFAF6" strokeOpacity="0.8" strokeWidth="1.35" strokeLinecap="round">
+        <path d="M13.6 26.6 20 13.6" />
+        <path d="M20 26.6V13.6" />
+        <path d="M26.4 26.6 20 13.6" />
+      </g>
+      <circle cx="20" cy="13.6" r="3.1" fill="#E8C56A" />
+      <circle cx="13.6" cy="26.6" r="2.3" fill="#FBFAF6" />
+      <circle cx="20" cy="26.6" r="2.3" fill="#FBFAF6" />
+      <circle cx="26.4" cy="26.6" r="2.3" fill="#FBFAF6" />
     </svg>
   );
 }
