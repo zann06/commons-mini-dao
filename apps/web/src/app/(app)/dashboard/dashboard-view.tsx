@@ -257,23 +257,25 @@ export function DashboardView() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
-                      <div className="rounded-sm border-[1.5px] border-ink/25 bg-background/60 p-3">
-                        <p className="text-[10px] uppercase tracking-[0.14em] text-text-secondary">
+                      <div className="border-[1.5px] border-ink/25 bg-background/60 p-3">
+                        <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
                           {t("common.balance")}
                         </p>
                         <p className="mono mt-1 text-lg font-semibold tabular-nums text-ink">
                           {tokenLoading ? "—" : token(walletBalance)}
                         </p>
-                        <p className="text-[10px] text-text-secondary">CMNS</p>
+                        <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-text-secondary">
+                          CMNS
+                        </p>
                       </div>
-                      <div className="rounded-sm border-[1.5px] border-ink/25 bg-background/60 p-3">
-                        <p className="text-[10px] uppercase tracking-[0.14em] text-text-secondary">
+                      <div className="border-[1.5px] border-ink/25 bg-background/60 p-3">
+                        <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
                           {t("dashboard.statVotingPower")}
                         </p>
                         <p className="mono mt-1 text-lg font-semibold tabular-nums text-ink">
                           {tokenLoading ? "—" : token(votes)}
                         </p>
-                        <p className="text-[10px] text-text-secondary">
+                        <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-text-secondary">
                           {t("dashboard.currentBlock")}
                         </p>
                       </div>
@@ -356,12 +358,15 @@ export function DashboardView() {
 
 function Parameter({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
-        {label}
-      </p>
-      <p className="mono mt-1 text-sm font-medium tabular-nums text-ink">{value}</p>
-      <p className="mt-0.5 text-[11px] text-text-secondary">{hint}</p>
+    <div className="border-b border-dotted border-ink/20 pb-2.5">
+      <div className="ledger-row">
+        <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
+          {label}
+        </p>
+        <span className="leader" aria-hidden />
+        <p className="mono text-sm font-medium tabular-nums text-ink">{value}</p>
+      </div>
+      <p className="mt-1 text-[11px] leading-relaxed text-text-secondary">{hint}</p>
     </div>
   );
 }

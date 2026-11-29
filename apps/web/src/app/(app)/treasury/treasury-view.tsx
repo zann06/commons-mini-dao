@@ -138,7 +138,10 @@ export function TreasuryView() {
                       data-testid="grant-row"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border-[1.5px] border-success/50 bg-success/[0.07] text-success">
+                        <span className="w-5 shrink-0 font-mono text-[9px] tabular-nums tracking-[0.08em] text-text-secondary">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center border-[1.5px] border-success/50 bg-success/[0.07] text-success">
                           <ArrowUpRight className="h-4 w-4" aria-hidden />
                         </span>
                         <div className="min-w-0">
@@ -195,13 +198,16 @@ export function TreasuryView() {
                 />
               ) : (
                 <div className="divide-y divide-ink/10">
-                  {deposits.map((deposit) => (
+                  {deposits.map((deposit, index) => (
                     <div
                       key={deposit.id}
                       className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-sm border border-ink/30 bg-elevated text-primary">
+                        <span className="w-5 shrink-0 font-mono text-[9px] tabular-nums tracking-[0.08em] text-text-secondary">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="flex h-8 w-8 items-center justify-center border border-ink/30 bg-elevated text-primary">
                           <ArrowDownLeft className="h-4 w-4" aria-hidden />
                         </span>
                         <div>
@@ -242,24 +248,29 @@ export function TreasuryView() {
                 action={<Badge variant="violet">{t("treasury.governorOwned")}</Badge>}
               />
               <CardContent className="space-y-3 text-xs">
-                <div className="flex items-center justify-between gap-3">
+                <div className="ledger-row">
                   <span className="text-text-secondary">{t("common.treasury")}</span>
+                  <span className="leader" aria-hidden />
                   <Address address={dao?.treasuryAddress ?? contracts.treasury} chars={5} />
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="ledger-row">
                   <span className="text-text-secondary">{t("common.governor")}</span>
+                  <span className="leader" aria-hidden />
                   <Address address={contracts.governor} chars={5} />
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="ledger-row">
                   <span className="text-text-secondary">{t("treasury.admin")}</span>
+                  <span className="leader" aria-hidden />
                   <span className="mono text-ink">{t("common.none")}</span>
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="ledger-row">
                   <span className="text-text-secondary">{t("treasury.arbitraryCalls")}</span>
+                  <span className="leader" aria-hidden />
                   <span className="text-danger">{t("treasury.rejected")}</span>
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="ledger-row">
                   <span className="text-text-secondary">{t("treasury.asset")}</span>
+                  <span className="leader" aria-hidden />
                   <span className="mono text-ink">{t("treasury.assetValue")}</span>
                 </div>
               </CardContent>
@@ -273,21 +284,40 @@ export function TreasuryView() {
                 action={<ShieldCheck className="h-4 w-4 text-success" aria-hidden />}
               />
               <CardContent className="space-y-3 text-xs leading-relaxed text-text-secondary">
-                <p>{t("treasury.safety1")}</p>
-                <p>{t("treasury.safety2")}</p>
-                <p>{t("treasury.safety3")}</p>
-                <p>{t("treasury.safety4")}</p>
-                <p>{t("treasury.safety5")}</p>
+                <ol className="space-y-2.5">
+                  {(
+                    [
+                      "treasury.safety1",
+                      "treasury.safety2",
+                      "treasury.safety3",
+                      "treasury.safety4",
+                      "treasury.safety5",
+                    ] as const
+                  ).map((key, index) => (
+                    <li key={key} className="flex gap-2.5">
+                      <span className="mt-0.5 shrink-0 font-mono text-[9px] font-semibold tracking-[0.1em] text-civic">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span>{t(key)}</span>
+                    </li>
+                  ))}
+                </ol>
               </CardContent>
             </Card>
           </Reveal>
 
           <Reveal delay={220}>
-            <div className="rounded-sm border-[1.5px] border-warning/45 bg-warning/[0.06] p-4">
-              <p className="flex items-center gap-2 text-xs font-medium text-warning">
-                <Landmark className="h-4 w-4" aria-hidden />
-                {t("treasury.notRealMoney")}
-              </p>
+            <div className="relative border-[1.5px] border-warning/45 bg-warning/[0.06] p-4 pt-5">
+              <span className="tape -top-2 left-6 -rotate-2" aria-hidden />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-2 text-xs font-medium text-warning">
+                  <Landmark className="h-4 w-4" aria-hidden />
+                  {t("treasury.notRealMoney")}
+                </p>
+                <span className="stamp hidden text-warning sm:inline-flex">
+                  {t("common.unaudited")}
+                </span>
+              </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-text-secondary">
                 {t("treasury.notRealMoneyBody")}
               </p>

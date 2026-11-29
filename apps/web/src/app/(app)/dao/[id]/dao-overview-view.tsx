@@ -57,10 +57,8 @@ export function DaoOverviewView() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="violet" dot>
-          {t("dao.localDemo")}
-        </Badge>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2 border-y border-ink/25 py-2.5">
+        <span className="stamp stamp-flat mr-1 text-civic">{t("dao.localDemo")}</span>
         <Badge variant="outline">{t("dao.erc20Votes")}</Badge>
         <Badge variant="outline">{t("dao.governorOwnedTreasury")}</Badge>
         <Badge variant="outline">{t("common.unaudited")}</Badge>
@@ -164,13 +162,16 @@ export function DaoOverviewView() {
                         <Skeleton className="h-6 w-16" />
                       </div>
                     ))
-                  : members.map((member) => (
+                  : members.map((member, index) => (
                       <div
                         key={member.key}
                         className="flex flex-wrap items-center justify-between gap-3 px-5 py-3"
                       >
                         <div className="flex items-center gap-3">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-ink/30 bg-elevated text-xs font-semibold text-text-secondary">
+                          <span className="w-5 shrink-0 font-mono text-[9px] tabular-nums tracking-[0.08em] text-text-secondary">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <span className="flex h-8 w-8 items-center justify-center border border-ink/30 bg-elevated text-xs font-semibold text-text-secondary">
                             {member.label.slice(0, 1)}
                           </span>
                           <div>
@@ -187,7 +188,7 @@ export function DaoOverviewView() {
                         </div>
                         <div className="flex items-center gap-5 text-right">
                           <div>
-                            <p className="text-[10px] uppercase tracking-[0.14em] text-text-secondary">
+                            <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
                               {t("dao.balance")}
                             </p>
                             <p className="mono text-sm font-medium tabular-nums text-ink">
@@ -195,7 +196,7 @@ export function DaoOverviewView() {
                             </p>
                           </div>
                           <div>
-                            <p className="text-[10px] uppercase tracking-[0.14em] text-text-secondary">
+                            <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
                               {t("dao.votes")}
                             </p>
                             <p className="mono text-sm font-medium tabular-nums text-ink">
@@ -260,19 +261,22 @@ export function DaoOverviewView() {
             <Card>
               <CardHeader title={t("dao.contracts")} description={t("dao.contractsDescription")} />
               <CardContent className="space-y-3 text-xs">
-                <div className="flex items-center justify-between gap-3">
+                <div className="ledger-row">
                   <span className="text-text-secondary">{t("common.governor")}</span>
+                  <span className="leader" aria-hidden />
                   <Address address={contracts.governor} />
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="ledger-row">
                   <span className="text-text-secondary">{t("common.token")}</span>
+                  <span className="leader" aria-hidden />
                   <Address address={dao?.tokenAddress ?? contracts.token} />
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="ledger-row">
                   <span className="text-text-secondary">{t("common.treasury")}</span>
+                  <span className="leader" aria-hidden />
                   <Address address={dao?.treasuryAddress ?? contracts.treasury} />
                 </div>
-                <p className="border-t border-ink/15 pt-3 text-[11px] leading-relaxed text-text-secondary">
+                <p className="border-t border-dashed border-ink/20 pt-3 text-[11px] leading-relaxed text-text-secondary">
                   {t("dao.contractsNote")}
                 </p>
               </CardContent>
@@ -285,12 +289,25 @@ export function DaoOverviewView() {
                 title={t("dao.demoAccounts")}
                 description={t("dao.demoAccountsDescription")}
               />
-              <CardContent className="flex flex-wrap gap-2">
-                <Badge variant="outline">Alice · 100</Badge>
-                <Badge variant="outline">Bob · 60</Badge>
-                <Badge variant="outline">Charlie · 40</Badge>
-                <Badge variant="outline">Dave · 0</Badge>
-                <p className="mt-1 text-[11px] leading-relaxed text-text-secondary">
+              <CardContent className="space-y-3">
+                <div className="grid grid-cols-2 gap-px border-[1.5px] border-ink/30 bg-ink/15 sm:grid-cols-4">
+                  {[
+                    ["Alice", "100"],
+                    ["Bob", "60"],
+                    ["Charlie", "40"],
+                    ["Dave", "0"],
+                  ].map(([name, amount], index) => (
+                    <div key={name} className="bg-surface px-2.5 py-2">
+                      <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
+                        {String(index + 1).padStart(2, "0")} · {name}
+                      </p>
+                      <p className="mono mt-1 text-sm font-semibold tabular-nums text-ink">
+                        {amount}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[11px] leading-relaxed text-text-secondary">
                   {t("dao.seedNote")}
                 </p>
               </CardContent>
@@ -304,12 +321,13 @@ export function DaoOverviewView() {
 
 function Rule({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-ink/15 pb-3 last:border-0 last:pb-0">
-      <div>
+    <div className="border-b border-dashed border-ink/20 pb-2.5 last:border-0 last:pb-0">
+      <div className="ledger-row">
         <p className="text-xs font-medium text-ink">{label}</p>
-        <p className="text-[11px] text-text-secondary">{note}</p>
+        <span className="leader" aria-hidden />
+        <p className="mono text-right text-xs font-medium tabular-nums text-ink">{value}</p>
       </div>
-      <p className="mono text-right text-xs font-medium tabular-nums text-ink">{value}</p>
+      <p className="mt-0.5 text-[11px] leading-relaxed text-text-secondary">{note}</p>
     </div>
   );
 }

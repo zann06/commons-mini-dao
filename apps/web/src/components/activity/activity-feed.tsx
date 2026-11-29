@@ -55,8 +55,16 @@ export function ActivityFeed({
         return (
           <li key={item.id} data-testid="activity-item">
             <Reveal delay={Math.min(index, 8) * 45} offset={10}>
-              <div className="flex gap-3 px-5 py-4">
-                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border-[1.5px] border-ink/40 bg-elevated text-primary">
+              <div className="flex gap-3 px-5 py-3.5">
+                <div className="flex shrink-0 flex-col items-center">
+                  <span className="font-mono text-[9px] tabular-nums tracking-[0.08em] text-text-secondary">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  {index < visible.length - 1 ? (
+                    <span className="mt-2 w-px flex-1 bg-ink/15" aria-hidden />
+                  ) : null}
+                </div>
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border-[1.5px] border-ink/35 bg-elevated text-primary">
                   <Icon className="h-4 w-4" aria-hidden />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -68,14 +76,14 @@ export function ActivityFeed({
                           {" "}
                           <Link
                             href={`/proposal/${item.proposalId}`}
-                            className="text-xs font-normal text-primary underline-offset-4 hover:underline"
+                            className="font-mono text-xs font-normal text-primary underline-offset-4 hover:underline"
                           >
                             #{item.proposalId.toString()}
                           </Link>
                         </>
                       ) : null}
                     </p>
-                    <span className="text-[11px] text-text-secondary">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-text-secondary">
                       {item.timestamp
                         ? formatUtcShort(item.timestamp, intlLocale)
                         : t("treasury.block", { number: item.blockNumber.toString() })}
@@ -84,7 +92,7 @@ export function ActivityFeed({
                   <p className="mt-0.5 break-words text-xs leading-relaxed text-text-secondary">
                     {t(item.descriptionKey, item.descriptionVars)}
                   </p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-text-secondary">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-3 font-mono text-[10px] tracking-[0.04em] text-text-secondary">
                     <span>{t("treasury.block", { number: item.blockNumber.toString() })}</span>
                     <TxHash hash={item.txHash} />
                   </div>

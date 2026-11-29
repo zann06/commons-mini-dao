@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { CommandBlock } from "@/components/ui/command-block";
 import { Address } from "@/components/ui/hash";
 import { ButtonLink } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { deployment, isDeploymentConfigured } from "@/lib/deployment";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
 
@@ -65,26 +66,27 @@ export function DocsView() {
 
   return (
     <div className="space-y-7">
-      <div className="max-w-3xl">
-        <p className="section-label mb-2.5">{t("docs.eyebrow")}</p>
-        <h1 className="text-balance text-2xl font-semibold tracking-tight text-ink sm:text-[32px] sm:leading-[1.1]">
-          {t("docs.title")}
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-text-secondary">{t("docs.lede")}</p>
-      </div>
+      <PageHeader
+        eyebrow={t("docs.eyebrow")}
+        title={t("docs.title")}
+        description={t("docs.lede")}
+      />
 
       <div className="grid gap-6 lg:grid-cols-[200px_1fr]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <Card>
             <CardHeader title={t("docs.onThisPage")} />
             <nav className="p-2" aria-label={t("docs.sectionsLabel")}>
-              {TOC.map((item) => (
+              {TOC.map((item, index) => (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  className="block rounded-sm px-3 py-1.5 text-xs text-text-secondary transition-colors hover:bg-elevated hover:text-ink"
+                  className="flex items-baseline gap-2.5 rounded-sm px-3 py-1.5 text-xs text-text-secondary transition-colors hover:bg-elevated hover:text-ink"
                 >
-                  {t(item.labelKey)}
+                  <span className="font-mono text-[8px] tabular-nums tracking-[0.08em] text-civic/70">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{t(item.labelKey)}</span>
                 </a>
               ))}
             </nav>
@@ -95,6 +97,7 @@ export function DocsView() {
           <section id="overview" className="scroll-mt-24">
             <Card>
               <CardHeader
+                eyebrow={t("docs.tocOverview")}
                 title={t("docs.overviewTitle")}
                 description={t("docs.overviewDescription")}
                 action={<Badge variant="violet">{t("docs.localFirst")}</Badge>}
@@ -133,6 +136,7 @@ export function DocsView() {
           <section id="quickstart" className="scroll-mt-24">
             <Card>
               <CardHeader
+                eyebrow={t("docs.tocQuickstart")}
                 title={t("docs.quickstartTitle")}
                 description={t("docs.quickstartDescription")}
               />
@@ -160,6 +164,7 @@ export function DocsView() {
           <section id="walkthrough" className="scroll-mt-24">
             <Card>
               <CardHeader
+                eyebrow={t("docs.tocWalkthrough")}
                 title={t("docs.walkthroughTitle")}
                 description={t("docs.walkthroughDescription")}
               />
@@ -209,7 +214,11 @@ export function DocsView() {
 
           <section id="rules" className="scroll-mt-24">
             <Card>
-              <CardHeader title={t("docs.rulesTitle")} description={t("docs.rulesDescription")} />
+              <CardHeader
+                eyebrow={t("docs.tocRules")}
+                title={t("docs.rulesTitle")}
+                description={t("docs.rulesDescription")}
+              />
               <CardContent className="space-y-4 text-sm leading-relaxed text-text-secondary">
                 <Rule icon={<Clock3 className="h-4 w-4" />} title={t("docs.ruleSnapshotTitle")}>
                   {t("docs.ruleSnapshotBodyPre")}{" "}
@@ -246,6 +255,7 @@ export function DocsView() {
           <section id="elections" className="scroll-mt-24">
             <Card>
               <CardHeader
+                eyebrow={t("docs.tocElections")}
                 title={t("docs.electionsTitle")}
                 description={t("docs.electionsDescription")}
                 action={<Badge variant="violet">CommonsElection.sol</Badge>}
@@ -321,6 +331,7 @@ export function DocsView() {
           <section id="contracts" className="scroll-mt-24">
             <Card>
               <CardHeader
+                eyebrow={t("docs.tocContracts")}
                 title={t("docs.contractsTitle")}
                 description={t("docs.contractsDescription")}
                 action={
@@ -377,6 +388,7 @@ export function DocsView() {
           <section id="testing" className="scroll-mt-24">
             <Card>
               <CardHeader
+                eyebrow={t("docs.tocTesting")}
                 title={t("docs.testingTitle")}
                 description={t("docs.testingDescription")}
               />
@@ -404,6 +416,7 @@ export function DocsView() {
           <section id="security" className="scroll-mt-24">
             <Card>
               <CardHeader
+                eyebrow={t("docs.tocSecurity")}
                 title={t("docs.securityTitle")}
                 action={<AlertTriangle className="h-4 w-4 text-warning" aria-hidden />}
               />
@@ -427,6 +440,7 @@ export function DocsView() {
           <section id="troubleshooting" className="scroll-mt-24">
             <Card>
               <CardHeader
+                eyebrow={t("docs.tocTroubleshooting")}
                 title={t("docs.troubleshootingTitle")}
                 description={t("docs.troubleshootingDescription")}
               />

@@ -114,16 +114,17 @@ export function ProposalDetailView({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-ink/25 py-2 font-mono text-[8px] font-medium uppercase tracking-[0.18em] text-text-secondary">
         <Link
           href="/dao/demo/proposals"
           className="inline-flex items-center gap-1.5 transition-colors hover:text-ink"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+          <ArrowLeft className="h-3 w-3" aria-hidden />
           {t("common.proposals")}
         </Link>
-        <span aria-hidden>/</span>
-        <span className="mono text-ink">#{proposal.id.toString()}</span>
+        <span className="text-civic">
+          {t("proposalCard.docket", { id: proposal.id.toString() })}
+        </span>
       </div>
 
       <PageHeader
@@ -216,30 +217,30 @@ export function ProposalDetailView({ id }: { id: string }) {
                 ) : (
                   <>
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-sm border-[1.5px] border-ink/25 bg-background/60 p-3">
-                        <p className="text-[10px] uppercase tracking-[0.14em] text-text-secondary">
+                      <div className="border-[1.5px] border-ink/25 bg-background/60 p-3">
+                        <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
                           {t("proposalDetail.yourSnapshotPower")}
                         </p>
                         <p
-                          className="mt-1 text-lg font-semibold text-ink"
+                          className="mono mt-1 text-lg font-semibold tabular-nums text-ink"
                           data-testid="snapshot-power"
                         >
                           {snapshotPower === undefined
                             ? "—"
                             : `${formatToken(snapshotPower, 18, 2, intlLocale)} CMNS`}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-text-secondary">
+                        <p className="mt-0.5 font-mono text-[8px] uppercase tracking-[0.12em] text-text-secondary">
                           {t("treasury.block", { number: proposal.snapshotBlock.toString() })}
                         </p>
                       </div>
-                      <div className="rounded-sm border-[1.5px] border-ink/25 bg-background/60 p-3">
-                        <p className="text-[10px] uppercase tracking-[0.14em] text-text-secondary">
+                      <div className="border-[1.5px] border-ink/25 bg-background/60 p-3">
+                        <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
                           {t("proposalDetail.connectedAddress")}
                         </p>
                         <p className="mono mt-1 text-sm font-medium tabular-nums text-ink">
                           <Address address={address} chars={5} />
                         </p>
-                        <p className="mt-0.5 text-[10px] text-text-secondary">
+                        <p className="mt-0.5 font-mono text-[8px] uppercase tracking-[0.12em] text-text-secondary">
                           {t("proposalDetail.oneVotePerAddress")}
                         </p>
                       </div>
@@ -247,7 +248,7 @@ export function ProposalDetailView({ id }: { id: string }) {
 
                     {receipt?.hasVoted ? (
                       <div
-                        className="rounded-sm border-[1.5px] border-success/50 bg-success/[0.07] px-4 py-3 text-sm text-success"
+                        className="border-l-[3px] border-success bg-success/[0.07] px-4 py-3 text-sm text-success"
                         data-testid="vote-receipt"
                       >
                         {t("proposalDetail.voteRecorded", {
@@ -259,13 +260,13 @@ export function ProposalDetailView({ id }: { id: string }) {
                         {t("proposalDetail.voteRecordedNote")}
                       </div>
                     ) : snapshotPower === 0n ? (
-                      <p className="rounded-sm border-[1.5px] border-warning/45 bg-warning/[0.06] px-4 py-3 text-xs text-warning">
+                      <p className="border-[1.5px] border-warning/45 bg-warning/[0.06] px-4 py-3 text-xs text-warning">
                         {t("proposalDetail.zeroWeight", {
                           block: proposal.snapshotBlock.toString(),
                         })}
                       </p>
                     ) : !votingOpen ? (
-                      <p className="rounded-sm border-[1.5px] border-ink/25 bg-background/60 px-4 py-3 text-xs text-text-secondary">
+                      <p className="border-[1.5px] border-ink/25 bg-background/60 px-4 py-3 text-xs text-text-secondary">
                         {t("proposalDetail.missedDeadline")}
                       </p>
                     ) : null}
