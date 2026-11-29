@@ -412,6 +412,8 @@ npm start
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Please do not report exploitable issues in public threads, and never commit private keys or real secrets.
 
+Questions about running the demo are welcome in [Discussions](https://github.com/zann06/commons-mini-dao/discussions); bug reports and scoped feature requests belong in [Issues](https://github.com/zann06/commons-mini-dao/issues).
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Copyright © 2026 [zann06](https://github.com/zann06). Dependencies retain their own licenses; OpenZeppelin Contracts is MIT.

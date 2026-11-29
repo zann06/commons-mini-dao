@@ -7,6 +7,9 @@ contact_links:
   - name: Security vulnerability
     url: https://github.com/zann06/commons-mini-dao/security/advisories/new
     about: Report an exploitable issue privately. Do not open a public issue — see SECURITY.md.
+  - name: Question or usage help
+    url: https://github.com/zann06/commons-mini-dao/discussions
+    about: Ask about running the demo, the contracts, or the architecture.
   - name: Read the docs first
     url: https://github.com/zann06/commons-mini-dao/blob/main/README.md
     about: Setup, commands, and troubleshooting are covered in the README.
