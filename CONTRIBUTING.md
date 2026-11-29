@@ -48,7 +48,7 @@ After changing contracts, run `npm run deploy:local` to regenerate `apps/web/src
 - **No arbitrary execution.** Keep proposal actions constrained. Do not add a general "call any contract with any calldata" path to the demo treasury.
 - **No privileged tiebreaks.** Election ties certify no winner by design. Do not add an owner-only override to resolve them.
 - **No secrets.** Never commit private keys, seed phrases, API keys, or real credentials. The demo signer keys are public Anvil test keys and must stay clearly labeled.
-- **Respect the design system.** Obsidian Violet: dark canvas, a single violet accent, semantic colors reserved for status. See [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
+- **Respect the design system.** Civic broadsheet: warm paper canvas, graphite ink, bottle green for decisions, blue pencil for editorial structure, turmeric marker used sparingly. Status colours are reserved for status. See [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
 - **Respect motion preferences.** Anything animated must honor `prefers-reduced-motion` and must not block interaction.
 - **Tests are part of the change.** New governance behavior needs Foundry coverage; new UI logic needs Vitest coverage.
 
@@ -64,7 +64,25 @@ Run formatting with `npm run format` (Prettier + `forge fmt`) before opening a P
 
 ## Pull requests
 
-Include:
+`main` is protected. A pull request cannot merge until:
+
+- All three CI jobs pass — `Web (format, types, lint, unit, build)`,
+  `Contracts (build, test)`, and `E2E (Anvil + Playwright)`.
+- The branch is up to date with `main` (strict: a stale branch has to be rebased or merged
+  before the checks count).
+- One review has approved it, and any review is dismissed when new commits are pushed.
+- Every review conversation is resolved.
+
+Force pushes and branch deletion are disabled.
+
+**The maintainer can bypass all of this.** `enforce_admins` is off, on purpose: the project
+has one maintainer, and requiring a second approver would lock `main` rather than protect
+it. The practical consequence, stated plainly so nobody is surprised by it: outside
+contributors are genuinely gated by CI and review, and the maintainer is not. If the project
+gains a second maintainer, turning `enforce_admins` on is the right next step — the setting
+exists and only needs flipping.
+
+Include in the description:
 
 - What changed and why.
 - Screenshots or a short recording for UI changes.

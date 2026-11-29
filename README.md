@@ -414,6 +414,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Please do
 
 Questions about running the demo are welcome in [Discussions](https://github.com/zann06/commons-mini-dao/discussions); bug reports and scoped feature requests belong in [Issues](https://github.com/zann06/commons-mini-dao/issues).
 
+`main` is protected: a pull request needs all three CI jobs green (Web, Contracts, E2E), a branch up to date with `main`, and one approving review before it can merge. Admins can bypass that, which is deliberate while the project has a single maintainer — [CONTRIBUTING.md](CONTRIBUTING.md#pull-requests) spells out what that means.
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Copyright © 2026 [zann06](https://github.com/zann06). Dependencies retain their own licenses; OpenZeppelin Contracts is MIT.
